@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard"
 import GuestRoutes from "./routes/GuestRoutes"
 import ProtectedRoutes from "./routes/ProtectedRoutes"
 import ForgetPassword from "./pages/auth/ForgetPassword"
+import Projects from "./pages/Projects"
 
 export function App() {
   return (
@@ -21,10 +22,11 @@ export function App() {
 
         <Route element={<ProtectedRoutes />}>
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="projects" element={<Projects />} />
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Routes>
   )
 }
