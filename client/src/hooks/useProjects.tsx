@@ -3,65 +3,67 @@ import { toast } from "@/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export interface ProjectPayload {
-    name: string
-    teamId: string
-    status: string
-    dueOn: Date | string
-    priority: string
-    description?: string
+  name: string
+  teamId: string
+  status: string
+  dueOn: Date | string
+  priority: string
+  description?: string
 }
 
 export interface Projects {
-    completedAt?: Date
-    createdAt: Date
-    updatedAt: Date
-    dueOn: Date
-    name: string
-    priority: string
-    status: string
-    teamId: {
-        _id: string,
-        name: string,
-        updatedAt: string
-    }
-    __v: number
+  completedAt?: Date
+  createdAt: Date
+  updatedAt: Date
+  dueOn: Date
+  name: string
+  priority: string
+  status: string
+  teamId: {
     _id: string
+    name: string
+    updatedAt: string
+  }
+  __v: number
+  _id: string
+  description?: string
 }
 
 export interface ProjectResponse {
-    currentPage: number,
-    projects: Projects[],
-    totalPages: number,
-    totalProjects: number
+  currentPage: number
+  projects: Projects[]
+  totalPages: number
+  totalProjects: number
 }
 
 export function useCreateProject() {
-    const queryClient = useQueryClient()
-    return useMutation({
-        mutationFn: postProject,
-        onSuccess: (data: any) => {
-            queryClient.invalidateQueries({ queryKey: ["projects"] })
-            queryClient.invalidateQueries({ queryKey: ["dashboardStats"] })
-            toast.add({
-                title: data.message,
-                id: "success",
-                timeout: 2500,
-            })
-        },
-        onError: (error) => {
-            console.error(error.message)
-            toast.add({
-                title: error.message,
-                id: "error",
-                timeout: 2500,
-            })
-        },
-    })
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: postProject,
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] })
+      queryClient.invalidateQueries({ queryKey: ["dashboardStats"] })
+      toast.add({
+        title: data.message,
+        id: "success",
+        timeout: 2500,
+      })
+    },
+    onError: (error) => {
+      console.error(error.message)
+      toast.add({
+        title: error.message,
+        id: "error",
+        timeout: 2500,
+      })
+    },
+  })
 }
 
 export function useProjects(queryParams: string = "") {
-    return useQuery<ProjectResponse>({
-        queryFn: () => fetchProjects(queryParams),
-        queryKey: ["projects", { queryParams }],
-    })
+  return useQuery<ProjectResponse>({
+    queryFn: () => fetchProjects(queryParams),
+    queryKey: ["projects", queryParams],
+    placeholderData: (previous) => previous,
+  })
 }

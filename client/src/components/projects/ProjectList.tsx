@@ -23,7 +23,13 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import type { Projects } from "@/hooks/useProjects"
+import {
+   useProjects,
+   type ProjectResponse,
+   type Projects,
+} from "@/hooks/useProjects"
+import { useMain } from "@/context/mainContext"
+import type { Dispatch, SetStateAction } from "react"
 
 export interface DemoProject {
    _id: string
@@ -35,7 +41,10 @@ export interface DemoProject {
    description: string
 }
 
-const STATUS_MAP: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
+const STATUS_MAP: Record<
+   string,
+   { label: string; className: string; icon: React.ReactNode }
+> = {
    inprogress: {
       label: "In Progress",
       className: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
@@ -60,16 +69,22 @@ const PRIORITY_DOT: Record<string, string> = {
 }
 
 export interface ProjectListProps {
-   projects: Projects[]
-
-   onCreateNew: () => void
+   setOpen: Dispatch<React.SetStateAction<boolean>>
+   data: ProjectResponse | undefined
+   page: number
+   setPage: Dispatch<SetStateAction<number>>
+   isPlaceholderData: boolean
 }
 
 export default function ProjectList({
-   projects,
-
-   onCreateNew,
+   setOpen,
+   data,
+   page,
+   setPage,
+   isPlaceholderData,
 }: ProjectListProps) {
+   const { currentPage, projects, totalPages } = (data as ProjectResponse) || {}
+
    return (
       <Card className="flex-1">
          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -98,7 +113,7 @@ export default function ProjectList({
                   size="sm"
                   type="button"
                   className="gap-1.5"
-                  onClick={onCreateNew}
+                  onClick={() => setOpen(true)}
                >
                   <PlusIcon weight="bold" className="size-4" />
                   New Project
@@ -107,17 +122,19 @@ export default function ProjectList({
          </CardHeader>
 
          <CardContent className="pt-4">
-            {projects.length === 0 ? (
+            {projects?.length === 0 ? (
                <div className="flex flex-col items-center gap-2 py-16 text-center text-muted-foreground">
                   <FolderIcon weight="duotone" className="size-10 text-primary/30" />
-                  <p className="text-sm font-medium">No projects match your criteria</p>
+                  <p className="text-sm font-medium">
+                     No projects match your criteria
+                  </p>
                   <p className="text-xs text-muted-foreground">
                      Try adjusting your search or filters.
                   </p>
                </div>
             ) : (
                <div className="divide-y">
-                  {projects.map((project) => {
+                  {projects?.map((project) => {
                      const statusInfo = STATUS_MAP[project.status]
                      const dueFormatted = new Date(project.dueOn).toLocaleDateString(
                         "en-US",
@@ -130,14 +147,12 @@ export default function ProjectList({
                            to={`/projects/${project._id}`}
                            className="group -mx-3 flex items-center gap-4 rounded-lg px-3 py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/30"
                         >
-
                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/50 transition-colors group-hover:bg-primary/10">
                               <FolderIcon
                                  weight="duotone"
                                  className="size-4.5 text-muted-foreground transition-colors group-hover:text-primary"
                               />
                            </div>
-
 
                            <div className="flex flex-1 flex-col gap-0.5">
                               <div className="flex items-center gap-2">
@@ -152,14 +167,13 @@ export default function ProjectList({
                                     {project.name}
                                  </span>
                                  <Badge variant="secondary" className="text-[10px]">
-                                    {project.team}
+                                    {project.teamId.name}
                                  </Badge>
                               </div>
                               <p className="line-clamp-1 text-xs text-muted-foreground">
                                  {project.description}
                               </p>
                            </div>
-
 
                            <div className="flex shrink-0 items-center gap-3">
                               {statusInfo && (
@@ -174,9 +188,11 @@ export default function ProjectList({
                                  </span>
                               )}
 
-
                               <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                 <CalendarBlankIcon weight="duotone" className="size-3.5" />
+                                 <CalendarBlankIcon
+                                    weight="duotone"
+                                    className="size-3.5"
+                                 />
                                  {dueFormatted}
                               </span>
                            </div>
@@ -186,47 +202,39 @@ export default function ProjectList({
                </div>
             )}
 
-
             <Separator className="my-4" />
             <div className="flex items-center justify-between">
                <span className="text-xs text-muted-foreground">
-                  {/* Page {currentPage} of {totalPages} */}
+                  Page {currentPage} of {totalPages}
                </span>
                <div className="flex items-center gap-1">
                   <Button
                      variant="outline"
                      size="sm"
                      type="button"
-                     // disabled={currentPage <= 1}
-                     // onClick={() => setCurrentPage(currentPage - 1)}
+                     disabled={page <= 1}
+                     onClick={() => {
+                        setPage((prev) => Math.max(prev - 1, 1))
+                     }}
                      className="h-8 gap-1 px-2.5 text-xs"
                   >
                      <CaretLeftIcon weight="bold" className="size-3.5" />
                      Previous
                   </Button>
 
-
-                  {Array.from({ length: 4 }, (_, i) => i + 1).map(
-                     (page) => (
-                        <Button
-                           key={page}
-                           // variant={page === currentPage ? "default" : "ghost"}
-                           size="sm"
-                           type="button"
-                           // onClick={() => setCurrentPage(page)}
-                           className="size-8 p-0 text-xs"
-                        >
-                           {page}
-                        </Button>
-                     )
-                  )}
+                  <Button size="sm" type="button" className="size-8 p-0 text-xs">
+                     {currentPage}
+                  </Button>
 
                   <Button
                      variant="outline"
                      size="sm"
                      type="button"
-                     // disabled={currentPage >= totalPages}
-                     // onClick={() => setCurrentPage(currentPage + 1)}
+                     disabled={isPlaceholderData || (page >= totalPages)}
+                     onClick={() => {
+                        if (!isPlaceholderData && page < totalPages)
+                           setPage((prev) => prev + 1)
+                     }}
                      className="h-8 gap-1 px-2.5 text-xs"
                   >
                      Next
