@@ -42,11 +42,11 @@ const PRIORITY_DOT: Record<string, string> = {
 }
 
 export interface ProjectFiltersProps {
-
+   setFilters: (key: string, value: string | undefined) => void
 }
 
 export default function ProjectFilters({
-
+   setFilters
 }: ProjectFiltersProps) {
    return (
       <Card className="sticky top-20 h-fit w-full shrink-0 lg:w-64">

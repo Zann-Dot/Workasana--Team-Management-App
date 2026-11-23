@@ -2,13 +2,22 @@ import { Badge } from "@/components/ui/badge"
 import ProjectFilters from "@/components/projects/ProjectFilters"
 import ProjectList from "@/components/projects/ProjectList"
 import NewProjectModal from "@/components/dashboard/NewProjectModal"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useProjects, type ProjectResponse } from "@/hooks/useProjects"
+import { useFilterParams } from "@/hooks/useFilterParams"
 
 export default function Projects() {
   const [open, setOpen] = useState(false)
-  const [page, setPage] = useState(1)
-  const { data, isPlaceholderData } = useProjects(`limit=7&page=1`)
+  const [page, setPage] = useState(1);
+
+  const projectFilters = {
+    page: String(page),
+    status: undefined as string | undefined,
+    priority: undefined as string | undefined,
+    dueDate: undefined as string | undefined
+  }
+  const { filters, searchParams, setFilters, resetFilter } = useFilterParams(projectFilters);
+  const { data, isPlaceholderData } = useProjects()
 
   return (
     <>
@@ -27,7 +36,7 @@ export default function Projects() {
         </div>
 
         <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row">
-          <ProjectFilters />
+          <ProjectFilters setFilters={setFilters} />
           <ProjectList
             setOpen={setOpen}
             data={data}
