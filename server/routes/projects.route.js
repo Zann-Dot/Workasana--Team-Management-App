@@ -45,7 +45,7 @@ projectRouter.post("/projects", validatePayload, async (req, res) => {
 projectRouter.get("/projects", async (req, res) => {
     try {
         const query = {};
-        const { status, priority, dueDate, search, view } = req.query
+        const { status, priority, sortByDueDate, search, view } = req.query
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit)
         const sort = { createdAt: -1 };
@@ -59,9 +59,9 @@ projectRouter.get("/projects", async (req, res) => {
         if (view) query.status = { $ne: "completed" }
         if (status) query.status = status.trim().toLowerCase();
         if (priority) query.priority = priority.trim().toLowerCase();
-        if (dueDate && (query.status !== "completed" || !query.status)) {
+        if (sortByDueDate && (query.status !== "completed" || !query.status)) {
             if (!query.status) query.status = { $ne: "completed" }
-            sort = { dueDate }
+            sort = { dueDate: sortByDueDate }
         }
 
         const [projects, totalProjects] = await Promise.all([
@@ -75,6 +75,7 @@ projectRouter.get("/projects", async (req, res) => {
         ])
 
         if (!projects) return res.status(404).json({ error: "No projects found" });
+
         res.json({
             totalProjects,
             projects,
