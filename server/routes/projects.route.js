@@ -48,7 +48,7 @@ projectRouter.get("/projects", async (req, res) => {
         const { status, priority, sortByDueDate, search, view } = req.query
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit)
-        const sort = { createdAt: -1 };
+        let sort = { createdAt: -1 };
 
         if (search) {
             const searchTerm = search.trim()
