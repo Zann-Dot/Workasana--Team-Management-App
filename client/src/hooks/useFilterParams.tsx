@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react"
+import { useCallback, useEffect, useMemo } from "react"
 import { useSearchParams } from "react-router"
 
 export function useFilterParams<T extends Record<string, string | undefined>>(
@@ -7,33 +7,58 @@ export function useFilterParams<T extends Record<string, string | undefined>>(
     const [searchParams, setSearchParams] = useSearchParams()
 
     const filters = useMemo(() => {
-        const result = { ...defaults };
-        (Object.keys(defaults) as Array<keyof T>).forEach((key) => {
-            const value = searchParams.get(String(key))
-            if (value !== null && value !== "") result[key] = value as T[keyof T]
-        });
-        return result;
+        const result = { ...defaults }
+            ; (Object.keys(defaults) as Array<keyof T>).forEach((key) => {
+                const value = searchParams.get(String(key))
+                if (value !== null && value !== "") {
+                    result[key] = value as T[keyof T]
+                }
+            })
+        return result
     }, [searchParams, defaults])
 
+    useEffect(() => {
+        const next = new URLSearchParams(searchParams)
+        let changed = false
 
-    const setFilters = useCallback((key: string, value: string | undefined) => {
+            ; (Object.keys(filters) as Array<keyof T>).forEach((key) => {
+                const value = filters[key]
+
+                if (!value || value === "all") {
+                    if (next.has(String(key))) {
+                        next.delete(String(key))
+                        changed = true
+                    }
+                } else if (next.get(String(key)) !== value) {
+                    next.set(String(key), value)
+                    changed = true
+                }
+
+                if (changed) setSearchParams(next, { replace: true })
+            })
+    }, [setSearchParams, filters, searchParams])
+
+    const setFilters = useCallback(
+        (key: string, value: string | undefined) => {
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev)
+                if (!value || value === "all") next.delete(String(key))
+                else next.set(String(key), value)
+                return next
+            })
+        },
+        [setSearchParams]
+    )
+
+    const resetFilter = useCallback(() => {
         setSearchParams((prev) => {
             const next = new URLSearchParams(prev)
-            if (!value) next.delete(String(key))
-            else next.set(String(key), value)
+                ; (Object.keys(defaults) as Array<keyof T>).forEach((key) =>
+                    next.delete(String(key))
+                )
             return next
         })
-    }, [searchParams])
-
-    const resetFilter = () => {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev);
-            (Object.keys(defaults) as Array<keyof T>).forEach((key) =>
-                next.delete(String(key))
-            );
-            return next;
-        })
-    }
+    }, [setSearchParams, defaults])
 
     return { filters, searchParams, setFilters, resetFilter }
 }
