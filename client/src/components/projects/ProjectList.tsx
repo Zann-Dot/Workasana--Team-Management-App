@@ -57,7 +57,7 @@ const STATUS_MAP: Record<
    },
    inreview: {
       label: "In Review",
-      className: "bg-primary/10 text-primary",
+      className: "bg-primary/10 text-primary dark:text-blue-500/90",
       icon: <ClockCountdownIcon weight="bold" className="size-3" />,
    },
 }
@@ -71,20 +71,25 @@ const PRIORITY_DOT: Record<string, string> = {
 export interface ProjectListProps {
    setOpen: Dispatch<React.SetStateAction<boolean>>
    data: ProjectResponse | undefined
-   page: number
-   setPage: Dispatch<SetStateAction<number>>
+   filters: {
+      page: string
+      status: string | undefined
+      priority: string | undefined
+      sortByDueDate: string | undefined
+   }
+   setFilters: (key: string, value: string | undefined) => void
    isPlaceholderData: boolean
 }
 
 export default function ProjectList({
    setOpen,
    data,
-   page,
-   setPage,
+   filters,
+   setFilters,
    isPlaceholderData,
 }: ProjectListProps) {
    const { currentPage, projects, totalPages } = (data as ProjectResponse) || {}
-
+   const prevPage = Number(filters.page)
    return (
       <Card className="flex-1">
          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -121,7 +126,7 @@ export default function ProjectList({
             </div>
          </CardHeader>
 
-         <CardContent className="pt-4">
+         <CardContent className="flex h-full flex-col justify-between">
             {projects?.length === 0 ? (
                <div className="flex flex-col items-center gap-2 py-16 text-center text-muted-foreground">
                   <FolderIcon weight="duotone" className="size-10 text-primary/30" />
@@ -150,7 +155,7 @@ export default function ProjectList({
                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/50 transition-colors group-hover:bg-primary/10">
                               <FolderIcon
                                  weight="duotone"
-                                 className="size-4.5 text-muted-foreground transition-colors group-hover:text-primary"
+                                 className="size-4.5 text-muted-foreground transition-colors group-hover:text-primary dark:group-hover:text-blue-500/90"
                               />
                            </div>
 
@@ -163,7 +168,7 @@ export default function ProjectList({
                                     )}
                                     title={`${project.priority} priority`}
                                  />
-                                 <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary">
+                                 <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary dark:group-hover:text-blue-500/90">
                                     {project.name}
                                  </span>
                                  <Badge variant="secondary" className="text-[10px]">
@@ -202,44 +207,51 @@ export default function ProjectList({
                </div>
             )}
 
-            <Separator className="my-4" />
-            <div className="flex items-center justify-between">
-               <span className="text-xs text-muted-foreground">
-                  Page {currentPage} of {totalPages}
-               </span>
-               <div className="flex items-center gap-1">
-                  <Button
-                     variant="outline"
-                     size="sm"
-                     type="button"
-                     disabled={page <= 1}
-                     onClick={() => {
-                        setPage((prev) => Math.max(prev - 1, 1))
-                     }}
-                     className="h-8 gap-1 px-2.5 text-xs"
-                  >
-                     <CaretLeftIcon weight="bold" className="size-3.5" />
-                     Previous
-                  </Button>
+            <div>
+               <Separator className="my-4" />
+               <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">
+                     Page {currentPage} of {totalPages}
+                  </span>
+                  <div className="flex items-center gap-1">
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        disabled={prevPage <= 1}
+                        onClick={() => {
+                           setFilters(
+                              "page",
+                              String(Math.max(prevPage - 1, 1))
+                           )
+                        }}
+                        className="h-8 gap-1 px-2.5 text-xs"
+                     >
+                        <CaretLeftIcon weight="bold" className="size-3.5" />
+                        Previous
+                     </Button>
 
-                  <Button size="sm" type="button" className="size-8 p-0 text-xs">
-                     {currentPage}
-                  </Button>
+                     <Button size="sm" type="button" className="size-8 p-0 text-xs">
+                        {currentPage}
+                     </Button>
 
-                  <Button
-                     variant="outline"
-                     size="sm"
-                     type="button"
-                     disabled={isPlaceholderData || (page >= totalPages)}
-                     onClick={() => {
-                        if (!isPlaceholderData && page < totalPages)
-                           setPage((prev) => prev + 1)
-                     }}
-                     className="h-8 gap-1 px-2.5 text-xs"
-                  >
-                     Next
-                     <CaretRightIcon weight="bold" className="size-3.5" />
-                  </Button>
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        disabled={
+                           isPlaceholderData || prevPage >= totalPages
+                        }
+                        onClick={() => {
+                           if (!isPlaceholderData && prevPage < totalPages)
+                              setFilters("page", String(prevPage + 1))
+                        }}
+                        className="h-8 gap-1 px-2.5 text-xs"
+                     >
+                        Next
+                        <CaretRightIcon weight="bold" className="size-3.5" />
+                     </Button>
+                  </div>
                </div>
             </div>
          </CardContent>

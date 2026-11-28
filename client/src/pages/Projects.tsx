@@ -8,15 +8,14 @@ import { useFilterParams } from "@/hooks/useFilterParams"
 
 export default function Projects() {
   const [open, setOpen] = useState(false)
-  const [page, setPage] = useState(1)
 
   const projectFilters = {
-    page: String(page),
+    page: "1",
     status: "all" as string | undefined,
     priority: "all" as string | undefined,
     sortByDueDate: "asc" as string | undefined,
   }
-  const { searchParams, setFilters, resetFilter } = useFilterParams(projectFilters)
+  const { searchParams, setFilters, resetFilter, filters } = useFilterParams(projectFilters)
   const param = new URLSearchParams(searchParams)
   const { data, isPlaceholderData } = useProjects(param.toString())
 
@@ -45,8 +44,8 @@ export default function Projects() {
           <ProjectList
             setOpen={setOpen}
             data={data}
-            page={page}
-            setPage={setPage}
+            filters={filters}
+            setFilters={setFilters}
             isPlaceholderData={isPlaceholderData}
           />
         </div>

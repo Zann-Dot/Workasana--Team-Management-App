@@ -20,7 +20,6 @@ export function useFilterParams<T extends Record<string, string | undefined>>(
     useEffect(() => {
         const next = new URLSearchParams(searchParams)
         let changed = false
-
             ; (Object.keys(filters) as Array<keyof T>).forEach((key) => {
                 const value = filters[key]
 
