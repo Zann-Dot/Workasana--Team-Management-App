@@ -61,7 +61,7 @@ projectRouter.get("/projects", async (req, res) => {
         if (priority) query.priority = priority.trim().toLowerCase();
         if (sortByDueDate && (query.status !== "completed" || !query.status)) {
             if (!query.status) query.status = { $ne: "completed" }
-            sort = { dueDate: sortByDueDate }
+            sort = { dueOn: sortByDueDate }
         }
 
         const [projects, totalProjects] = await Promise.all([
