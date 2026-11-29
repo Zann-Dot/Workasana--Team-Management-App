@@ -52,7 +52,7 @@ projectRouter.get("/projects", async (req, res) => {
 
         if (search) {
             const searchTerm = search.trim()
-            const searchRegex = { $regex: searchTerm, $option: "i" }
+            const searchRegex = { $regex: searchTerm, $options: "i" }
             query.name = searchRegex
         }
 

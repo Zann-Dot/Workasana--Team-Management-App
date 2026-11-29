@@ -4,7 +4,7 @@ function filterQuery(req, res, next) {
         let query = {};
         if (search) {
             const searchTerm = search.trim();
-            const searchRegex = { $regex: searchTerm, $option: "i" };
+            const searchRegex = { $regex: searchTerm, $options: "i" };
             query.$or = [
                 { name: searchRegex },
                 { "project.name": searchRegex },
