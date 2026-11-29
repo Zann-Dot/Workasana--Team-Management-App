@@ -40,7 +40,7 @@ const PRIORITY_CONFIG: Record<string, { label: string; dotClass: string }> = {
 export default function ProjectView() {
    const { id } = useParams()
    const { data: project, isLoading: isProjectLoading, isError } = useProject(id)
-   const { data, isLoading: isTaskLoading } = useGetTasks()
+   const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`);
 
    const completedTask = data?.tasks?.filter(
       (t) => t.status === "completed"
@@ -165,8 +165,8 @@ export default function ProjectView() {
          <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
             <TaskFilters />
 
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-               <TaskList />
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col ">
+               <TaskList projectId={id} />
             </div>
          </div>
       </div>

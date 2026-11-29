@@ -28,65 +28,9 @@ import {
    TableHeader,
    TableRow,
 } from "@/components/ui/table"
-
-const DEMO_TASKS = [
-   {
-      _id: "task-1",
-      name: "Redesign landing page hero section",
-      status: "inprogress",
-      priority: "high",
-      dueDate: "Dec 10, 2026",
-      timeToComplete: 3,
-      tags: ["Design", "Urgent"],
-      owners: [
-         { name: "Alex Johnson", initials: "AJ" },
-         { name: "Sarah Kim", initials: "SK" },
-      ],
-   },
-   {
-      _id: "task-2",
-      name: "Fix navigation overflow on mobile",
-      status: "todo",
-      priority: "medium",
-      dueDate: "Dec 15, 2026",
-      timeToComplete: 1,
-      tags: ["Bug", "Dev"],
-      owners: [{ name: "Liam Miller", initials: "LM" }],
-   },
-   {
-      _id: "task-3",
-      name: "Write component documentation",
-      status: "completed",
-      priority: "low",
-      dueDate: "Nov 30, 2026",
-      timeToComplete: 2,
-      tags: ["Feature"],
-      owners: [{ name: "Rachel Kumar", initials: "RK" }],
-   },
-   {
-      _id: "task-4",
-      name: "Integrate design tokens into Tailwind config",
-      status: "blocked",
-      priority: "high",
-      dueDate: "Dec 20, 2026",
-      timeToComplete: 5,
-      tags: ["Design", "Backend"],
-      owners: [
-         { name: "Paul Nygard", initials: "PN" },
-         { name: "Alex Johnson", initials: "AJ" },
-      ],
-   },
-   {
-      _id: "task-5",
-      name: "Create interactive prototype for stakeholder review",
-      status: "inprogress",
-      priority: "medium",
-      dueDate: "Dec 8, 2026",
-      timeToComplete: 4,
-      tags: ["Design", "Feature"],
-      owners: [{ name: "Sarah Kim", initials: "SK" }],
-   },
-]
+import { useGetTasks, type TaskResponse, type Tasks } from "@/hooks/useTasks"
+import { format } from "date-fns"
+import type { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 
 const STATUS_CONFIG: Record<
    string,
@@ -120,10 +64,11 @@ const PRIORITY_DOT: Record<string, string> = {
    low: "bg-emerald-500",
 }
 
-const isLoading = false
-const isError = false
-
-export default function TaskList() {
+export default function TaskList({ projectId }: { projectId?: string }) {
+   const { data, isError, isLoading, refetch } = useGetTasks(
+      `project=${projectId}`
+   )
+   const tasks = data?.tasks
    return (
       <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -157,11 +102,11 @@ export default function TaskList() {
             {isLoading ? (
                <TaskListSkeleton />
             ) : isError ? (
-               <TaskListError />
-            ) : DEMO_TASKS.length === 0 ? (
+               <TaskListError refetch={refetch} />
+            ) : tasks?.length === 0 ? (
                <EmptyState />
             ) : (
-               <Table className="min-w-240 min-[1500px]:min-w-0 ">
+               <Table className="min-w-240 min-[1500px]:min-w-0">
                   <TableHeader>
                      <TableRow className="hover:bg-transparent">
                         <TableHead className="pl-5">Task</TableHead>
@@ -174,7 +119,7 @@ export default function TaskList() {
                      </TableRow>
                   </TableHeader>
                   <TableBody>
-                     {DEMO_TASKS.map((task) => (
+                     {tasks?.map((task) => (
                         <TaskRow key={task._id} task={task} />
                      ))}
                   </TableBody>
@@ -185,7 +130,7 @@ export default function TaskList() {
    )
 }
 
-function TaskRow({ task }: { task: (typeof DEMO_TASKS)[number] }) {
+function TaskRow({ task }: { task: Tasks }) {
    const status = STATUS_CONFIG[task.status] ?? STATUS_CONFIG.todo
 
    return (
@@ -224,7 +169,7 @@ function TaskRow({ task }: { task: (typeof DEMO_TASKS)[number] }) {
                      PRIORITY_DOT[task.priority] ?? "bg-muted"
                   )}
                />
-               <span className="text-xs capitalize text-muted-foreground">
+               <span className="text-xs text-muted-foreground capitalize">
                   {task.priority}
                </span>
             </div>
@@ -248,12 +193,15 @@ function TaskRow({ task }: { task: (typeof DEMO_TASKS)[number] }) {
             <div className="flex -space-x-2">
                {task.owners.map((owner) => (
                   <Avatar
-                     key={owner.initials}
+                     key={owner._id}
                      className="size-6 ring-2 ring-background"
                      title={owner.name}
                   >
                      <AvatarFallback className="text-[9px] font-bold">
-                        {owner.initials}
+                        {owner.name
+                           .split(" ")
+                           .map((s) => s.charAt(0).toUpperCase())
+                           .join("")}
                      </AvatarFallback>
                   </Avatar>
                ))}
@@ -263,7 +211,7 @@ function TaskRow({ task }: { task: (typeof DEMO_TASKS)[number] }) {
          <TableCell>
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
                <CalendarBlankIcon weight="duotone" className="size-3.5" />
-               {task.dueDate}
+               {format(task?.dueDate as Date, "MMM dd, yyyy")}
             </span>
          </TableCell>
 
@@ -347,7 +295,13 @@ function TaskListSkeleton() {
    )
 }
 
-function TaskListError() {
+function TaskListError({
+   refetch,
+}: {
+   refetch: (
+      options?: RefetchOptions | undefined
+   ) => Promise<QueryObserverResult<TaskResponse, Error>>
+}) {
    return (
       <div className="flex flex-col items-center gap-3 py-20 text-center">
          <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
@@ -370,6 +324,7 @@ function TaskListError() {
             size="sm"
             type="button"
             className="mt-1 gap-1.5 text-xs"
+            onClick={() => refetch()}
          >
             Try again
          </Button>

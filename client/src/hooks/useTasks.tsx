@@ -11,7 +11,7 @@ export interface Tasks {
     project: string
     priority: string
     tags: string[]
-    owners: Users[] | string[]
+    owners: Users[]
     timeToComplete: number | string
     dueDate?: Date
     createdAt?: Date
