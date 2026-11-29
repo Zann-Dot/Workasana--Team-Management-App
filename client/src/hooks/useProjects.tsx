@@ -1,4 +1,4 @@
-import { fetchProjects, postProject } from "@/api/projects"
+import { fetchProject, fetchProjects, postProject } from "@/api/projects"
 import { toast } from "@/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -65,5 +65,12 @@ export function useProjects(queryParams: string = "") {
     queryFn: () => fetchProjects(queryParams),
     queryKey: ["projects", queryParams],
     placeholderData: (previous) => previous,
+  })
+}
+
+export function useProject(projectId?: string) {
+  return useQuery({
+    queryFn: () => fetchProject(projectId),
+    queryKey: ["project", projectId]
   })
 }

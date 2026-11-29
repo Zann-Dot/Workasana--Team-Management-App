@@ -8,6 +8,7 @@ import GuestRoutes from "./routes/GuestRoutes"
 import ProtectedRoutes from "./routes/ProtectedRoutes"
 import ForgetPassword from "./pages/auth/ForgetPassword"
 import Projects from "./pages/Projects"
+import ProjectView from "./pages/ProjectView"
 
 export function App() {
   return (
@@ -23,6 +24,7 @@ export function App() {
         <Route element={<ProtectedRoutes />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<ProjectView />} />
         </Route>
       </Route>
 
