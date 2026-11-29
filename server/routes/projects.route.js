@@ -86,4 +86,15 @@ projectRouter.get("/projects", async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+
+projectRouter.get("/projects/:projectId", async (req, res) => {
+    try {
+        const project = await Projects.findById(req.params.projectId);
+        if (!project)
+            return res.status(404).json({ error: "No project found" })
+        res.json(project)
+    } catch (error) {
+        res.status(500).json({ error: error.message })
+    }
+})
 export default projectRouter;
