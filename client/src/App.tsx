@@ -9,6 +9,7 @@ import ProtectedRoutes from "./routes/ProtectedRoutes"
 import ForgetPassword from "./pages/auth/ForgetPassword"
 import Projects from "./pages/Projects"
 import ProjectView from "./pages/ProjectView"
+import ProjectReview from "./pages/ProjectReview"
 
 export function App() {
   return (
@@ -25,6 +26,7 @@ export function App() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:id" element={<ProjectView />} />
+          <Route path="projects/:id/review" element={<ProjectReview />} />
         </Route>
       </Route>
 

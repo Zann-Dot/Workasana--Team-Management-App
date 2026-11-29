@@ -1,20 +1,42 @@
+import { useState } from "react"
 import {
    CalendarBlankIcon,
    CaretRightIcon,
+   DotsThreeIcon,
+   EyeIcon,
    FolderIcon,
+   PencilSimpleIcon,
+   TrashIcon,
    UsersIcon,
    WarningIcon,
 } from "@phosphor-icons/react"
 import { cn } from "cn"
-import { Link, useParams } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 
+import NewProjectModal from "@/components/dashboard/NewProjectModal"
 import TaskFilters from "@/components/projects/TaskFilters"
 import TaskList from "@/components/projects/TaskList"
 import { Badge } from "@/components/ui/badge"
+import {
+   Dialog,
+   DialogContent,
+   DialogDescription,
+   DialogFooter,
+   DialogHeader,
+   DialogTitle,
+} from "@/components/ui/dialog"
+import {
+   DropdownMenu,
+   DropdownMenuContent,
+   DropdownMenuItem,
+   DropdownMenuSeparator,
+   DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { useProject } from "@/hooks/useProjects"
 import { format } from "date-fns"
 import { useGetTasks } from "@/hooks/useTasks"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button"
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
    inprogress: {
@@ -39,6 +61,9 @@ const PRIORITY_CONFIG: Record<string, { label: string; dotClass: string }> = {
 
 export default function ProjectView() {
    const { id } = useParams()
+   const navigate = useNavigate()
+   const [isUpdateOpen, setIsUpdateOpen] = useState(false)
+   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
    const { data: project, isLoading: isProjectLoading, isError } = useProject(id)
    const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`);
 
@@ -114,6 +139,35 @@ export default function ProjectView() {
                               {priorityInfo.label} Priority
                            </span>
                         )}
+                        <DropdownMenu>
+                           <DropdownMenuTrigger
+                              render={
+                                 <Button variant="ghost" className="p-0" size="icon-sm">
+                                    <DotsThreeIcon className="size-full text-sidebar-ring" />
+                                 </Button>
+                              }
+                           />
+                           <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => setIsUpdateOpen(true)}>
+                                 <PencilSimpleIcon weight="duotone" />
+                                 Update
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                 onClick={() => navigate(`/projects/${id}/review`)}
+                              >
+                                 <EyeIcon weight="duotone" />
+                                 Review
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                 variant="destructive"
+                                 onClick={() => setIsDeleteOpen(true)}
+                              >
+                                 <TrashIcon weight="duotone" />
+                                 Delete
+                              </DropdownMenuItem>
+                           </DropdownMenuContent>
+                        </DropdownMenu>
                      </div>
                   )}
                </div>
@@ -169,6 +223,43 @@ export default function ProjectView() {
                <TaskList projectId={id} />
             </div>
          </div>
+
+         <NewProjectModal open={isUpdateOpen} onOpenChange={setIsUpdateOpen} />
+
+         <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+            <DialogContent className="sm:max-w-md">
+               <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 text-destructive">
+                     <WarningIcon weight="duotone" className="size-5" />
+                     Delete Project
+                  </DialogTitle>
+                  <DialogDescription>
+                     Are you sure you want to delete{" "}
+                     <span className="font-medium text-foreground">
+                        {project?.name ?? "this project"}
+                     </span>
+                     ? This action cannot be undone, and all tasks associated
+                     with this project will also be permanently deleted.
+                  </DialogDescription>
+               </DialogHeader>
+               <DialogFooter>
+                  <Button
+                     variant="outline"
+                     type="button"
+                     onClick={() => setIsDeleteOpen(false)}
+                  >
+                     Cancel
+                  </Button>
+                  <Button
+                     variant="destructive"
+                     type="button"
+                     onClick={() => setIsDeleteOpen(false)}
+                  >
+                     Delete Project
+                  </Button>
+               </DialogFooter>
+            </DialogContent>
+         </Dialog>
       </div>
    )
 }
