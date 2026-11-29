@@ -7,11 +7,7 @@ projectRouter.post("/projects", validatePayload, async (req, res) => {
     try {
         const { projectId } = req.query;
         if (projectId) {
-            const updateProject = await Projects.findByIdAndUpdate(
-                projectId,
-                req.body,
-                { new: true },
-            );
+            const updateProject = await Projects.findByIdAndUpdate(projectId, req.body, { new: true });
             if (!updateProject)
                 return res.status(400).json({
                     success: false,
@@ -45,23 +41,23 @@ projectRouter.post("/projects", validatePayload, async (req, res) => {
 projectRouter.get("/projects", async (req, res) => {
     try {
         const query = {};
-        const { status, priority, sortByDueDate, search, view } = req.query
+        const { status, priority, sortByDueDate, search, view } = req.query;
         const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit)
+        const limit = parseInt(req.query.limit);
         let sort = { createdAt: -1 };
 
         if (search) {
-            const searchTerm = search.trim()
-            const searchRegex = { $regex: searchTerm, $options: "i" }
-            query.name = searchRegex
+            const searchTerm = search.trim();
+            const searchRegex = { $regex: searchTerm, $options: "i" };
+            query.name = searchRegex;
         }
 
-        if (view) query.status = { $ne: "completed" }
+        if (view) query.status = { $ne: "completed" };
         if (status) query.status = status.trim().toLowerCase();
         if (priority) query.priority = priority.trim().toLowerCase();
         if (sortByDueDate && (query.status !== "completed" || !query.status)) {
-            if (!query.status) query.status = { $ne: "completed" }
-            sort = { dueOn: sortByDueDate }
+            if (!query.status) query.status = { $ne: "completed" };
+            sort = { dueOn: sortByDueDate };
         }
 
         const [projects, totalProjects] = await Promise.all([
@@ -71,8 +67,8 @@ projectRouter.get("/projects", async (req, res) => {
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Projects.countDocuments(query)
-        ])
+            Projects.countDocuments(query),
+        ]);
 
         if (!projects) return res.status(404).json({ error: "No projects found" });
 
@@ -89,12 +85,11 @@ projectRouter.get("/projects", async (req, res) => {
 
 projectRouter.get("/projects/:projectId", async (req, res) => {
     try {
-        const project = await Projects.findById(req.params.projectId);
-        if (!project)
-            return res.status(404).json({ error: "No project found" })
-        res.json(project)
+        const project = await Projects.findById(req.params.projectId).populate("teamId").lean();
+        if (!project) return res.status(404).json({ error: "No project found" });
+        res.json(project);
     } catch (error) {
-        res.status(500).json({ error: error.message })
+        res.status(500).json({ error: error.message });
     }
-})
+});
 export default projectRouter;
