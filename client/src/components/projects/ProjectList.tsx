@@ -24,12 +24,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import {
-   useProjects,
-   type ProjectResponse,
-   type Projects,
+   type ProjectResponse
 } from "@/hooks/useProjects"
-import { useMain } from "@/context/mainContext"
-import type { Dispatch, SetStateAction } from "react"
+import { useState, type Dispatch } from "react"
+import { useDebounce } from "@/hooks/useDebouncer"
 
 export interface DemoProject {
    _id: string
@@ -88,6 +86,8 @@ export default function ProjectList({
    setFilters,
    isPlaceholderData,
 }: ProjectListProps) {
+   const [searchQuery, setSearchQuery] = useState("")
+   useDebounce(searchQuery)
    const { currentPage, projects, totalPages } = (data as ProjectResponse) || {}
    const prevPage = Number(filters.page)
    return (
@@ -107,8 +107,8 @@ export default function ProjectList({
                   />
                   <Input
                      type="text"
-                     // value={searchQuery}
-                     // onChange={(e) => setSearchQuery(e.target.value)}
+                     value={searchQuery}
+                     onChange={(e) => setSearchQuery(e.target.value)}
                      placeholder="Search projects..."
                      className="h-9 w-56 pl-8 text-xs"
                   />
