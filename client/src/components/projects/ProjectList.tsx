@@ -1,7 +1,5 @@
 import {
    CalendarBlankIcon,
-   CaretLeftIcon,
-   CaretRightIcon,
    CheckCircleIcon,
    ClockCountdownIcon,
    FolderIcon,
@@ -22,12 +20,12 @@ import {
    CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
 import {
    type ProjectResponse
 } from "@/hooks/useProjects"
 import { useState, type Dispatch } from "react"
 import { useDebounce } from "@/hooks/useDebouncer"
+import Pagination from "../Pagination"
 
 export interface DemoProject {
    _id: string
@@ -207,53 +205,13 @@ export default function ProjectList({
                </div>
             )}
 
-            <div>
-               <Separator className="my-4" />
-               <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">
-                     Page {currentPage} of {totalPages}
-                  </span>
-                  <div className="flex items-center gap-1">
-                     <Button
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        disabled={prevPage <= 1}
-                        onClick={() => {
-                           setFilters(
-                              "page",
-                              String(Math.max(prevPage - 1, 1))
-                           )
-                        }}
-                        className="h-8 gap-1 px-2.5 text-xs"
-                     >
-                        <CaretLeftIcon weight="bold" className="size-3.5" />
-                        Previous
-                     </Button>
-
-                     <Button size="sm" type="button" className="size-8 p-0 text-xs">
-                        {currentPage}
-                     </Button>
-
-                     <Button
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        disabled={
-                           isPlaceholderData || prevPage >= totalPages
-                        }
-                        onClick={() => {
-                           if (!isPlaceholderData && prevPage < totalPages)
-                              setFilters("page", String(prevPage + 1))
-                        }}
-                        className="h-8 gap-1 px-2.5 text-xs"
-                     >
-                        Next
-                        <CaretRightIcon weight="bold" className="size-3.5" />
-                     </Button>
-                  </div>
-               </div>
-            </div>
+            <Pagination
+               currentPage={currentPage}
+               totalPages={totalPages}
+               prevPage={prevPage}
+               setFilters={setFilters}
+               isPlaceholderData={isPlaceholderData}
+            />
          </CardContent>
       </Card>
    )

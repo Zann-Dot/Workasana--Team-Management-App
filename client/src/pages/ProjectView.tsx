@@ -75,7 +75,6 @@ export default function ProjectView() {
 
    const priorityInfo = PRIORITY_CONFIG[project?.priority as string]
    const statusInfo = STATUS_CONFIG[project?.status as string]
-   const dueDate = project?.dueOn && format(project?.dueOn as Date, "MMM dd, yyyy")
    const completedTask = data?.tasks?.filter(
       (t) => t.status === "completed"
    ).length
@@ -209,7 +208,7 @@ export default function ProjectView() {
                         ) : (
                            <span className="flex items-center gap-1.5">
                               <CalendarBlankIcon weight="duotone" className="size-4" />
-                              Due {dueDate}
+                              Due {project && format(project?.dueOn as Date, "MMM dd, yyyy")}
                            </span>
                         )}
 
