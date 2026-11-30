@@ -1,6 +1,7 @@
 import express from "express";
 import validatePayload from "../middleware/validatePayload.js";
 import Projects from "../models/Projects.js";
+import Tasks from "../models/Task.js";
 
 const projectRouter = express.Router();
 projectRouter.post("/projects", validatePayload, async (req, res) => {
@@ -92,4 +93,23 @@ projectRouter.get("/projects/:projectId", async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+
+projectRouter.delete("/projects/:projectId", async (req, res) => {
+    try {
+        const [tasks, project] = await Promise.allSettled([
+            Tasks.deleteMany({ project: req.params.projectId }),
+            Projects.findByIdAndDelete(req.params.projectId)
+        ]);
+        if (!project)
+            return res.status(404).json({ error: "Cannot delete project." })
+        res.json({
+            success: true,
+            message: "Project deleted successfully.",
+            project,
+            taskCount: tasks.value
+        })
+    } catch (error) {
+        res.status(500).json({ error: error.message })
+    }
+})
 export default projectRouter;
