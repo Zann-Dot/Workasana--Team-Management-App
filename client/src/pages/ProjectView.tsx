@@ -64,7 +64,7 @@ export default function ProjectView() {
    const navigate = useNavigate()
    const [isUpdateOpen, setIsUpdateOpen] = useState(false)
    const [isDeleteOpen, setIsDeleteOpen] = useState(false)
-   const { data: project, isLoading: isProjectLoading, isError } = useProject(id)
+   const { data: project, isLoading: isProjectLoading, isFetching, isError } = useProject(id)
    const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`)
 
    const completedTask = data?.tasks?.filter(
@@ -74,6 +74,8 @@ export default function ProjectView() {
    const priorityInfo = PRIORITY_CONFIG[project?.priority as string]
    const dueDate =
       project?.dueOn && format(project?.dueOn as Date, "MMM dd, yyyy")
+
+   const isProjectFetching = isProjectLoading || isFetching
 
    return (
       <div className="flex min-h-[calc(100vh-4rem-81px)] flex-1 flex-col overflow-auto">
@@ -105,7 +107,7 @@ export default function ProjectView() {
                         weight="bold"
                         className="size-3.5 text-muted-foreground/50"
                      />
-                     {isProjectLoading ? (
+                     {isProjectFetching ? (
                         <Skeleton className="h-3 w-65" />
                      ) : (
                         <span className="font-medium text-foreground">
@@ -114,7 +116,7 @@ export default function ProjectView() {
                      )}
                   </nav>
 
-                  {isProjectLoading ? (
+                  {isProjectFetching ? (
                      <div className="flex items-center gap-2">
                         <Skeleton className="h-3 w-25" />
                         <Skeleton className="h-3 w-25" />
@@ -177,7 +179,7 @@ export default function ProjectView() {
 
                <div className="border-b bg-muted/20 px-5 py-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                     {isProjectLoading ? (
+                     {isProjectFetching ? (
                         <Skeleton className="h-3 w-125" />
                      ) : (
                         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -186,7 +188,7 @@ export default function ProjectView() {
                      )}
 
                      <div className="flex shrink-0 flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                        {isProjectLoading ? (
+                        {isProjectFetching ? (
                            <Skeleton className="h-3 w-18" />
                         ) : (
                            <span className="flex items-center gap-1.5">
@@ -197,7 +199,7 @@ export default function ProjectView() {
                            </span>
                         )}
 
-                        {isProjectLoading ? (
+                        {isProjectFetching ? (
                            <Skeleton className="h-3 w-24" />
                         ) : (
                            <span className="flex items-center gap-1.5">

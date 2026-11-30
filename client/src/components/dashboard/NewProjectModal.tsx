@@ -21,6 +21,7 @@ import { Calendar } from "../ui/calendar"
 import { format } from "date-fns"
 import { useMutateProject, useProject, type Projects } from "@/hooks/useProjects"
 import { useTeams, type Teams } from "@/hooks/useTeams"
+import { Spinner } from "../ui/spinner"
 
 interface NewProjectModalProps {
    isUpdate?: boolean
@@ -33,7 +34,7 @@ interface ProjectFormType {
    name: string
    teamId: string
    status: "inprogress" | "inreview" | "completed"
-   dueOn: Date | string
+   dueOn: Date
    priority: "low" | "medium" | "high"
    description?: string
    completedAt?: Date
@@ -104,7 +105,7 @@ function StyledSelect({
    placeholder,
    className,
    name,
-   project,
+   value,
    isUpdate
 }: {
    options: Status[] | Teams[] | undefined
@@ -112,12 +113,13 @@ function StyledSelect({
    name: string
    className?: string
    isUpdate?: boolean
-   project?: Projects
+   value?: string
 }) {
    return (
       <div className="relative">
          <select
-            defaultValue={isUpdate && project ? String(project[name as keyof Projects]) : ""}
+            id={name}
+            defaultValue={isUpdate ? value : ""}
             name={name}
             required
             className={cn(
@@ -155,6 +157,7 @@ function StyledDateInput({
    return (
       <div className="relative">
          <Button
+            id="due-on"
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             className="flex w-full justify-between font-normal text-muted-foreground"
@@ -162,7 +165,7 @@ function StyledDateInput({
          >
             {date ? format(date, "dd MMM yyyy") : "Select due date"}
             <CalendarBlankIcon
-               opacity={open ? 0 : 100}
+               opacity={open ? 0 : 1}
                weight="duotone"
                className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
             />
@@ -188,7 +191,7 @@ function PriorityRadioGroup({
    onChange: Dispatch<SetStateAction<"low" | "medium" | "high">>
 }) {
    return (
-      <div className="grid grid-cols-3 gap-2">
+      <fieldset className="grid grid-cols-3 gap-2">
          {PRIORITY_OPTIONS.map((opt) => {
             const isActive = value === opt.value
             return (
@@ -223,7 +226,7 @@ function PriorityRadioGroup({
                </label>
             )
          })}
-      </div>
+      </fieldset>
    )
 }
 
@@ -235,29 +238,29 @@ export default function NewProjectModal({
 }: NewProjectModalProps) {
    const [priority, setPriority] = useState<"low" | "medium" | "high">("medium")
    const [date, setDate] = useState<Date | undefined>(undefined)
-   const { mutate: mutateProject } = useMutateProject()
+   const { mutate: mutateProject, isPending } = useMutateProject()
    const { data: currentProject, isFetching } = useProject(projectId)
    const { data: TEAM_OPTIONS } = useTeams()
 
    useEffect(() => {
       if (isUpdate && currentProject) {
-         setDate(currentProject?.dueOn)
+         setDate(currentProject.dueOn ? currentProject.dueOn : undefined)
          setPriority(currentProject?.priority)
       }
    }, [isFetching])
 
    function reset() {
       setPriority("medium")
-      setDate(new Date())
+      setDate(undefined)
    }
 
    function handleProjectSubmit(formData: FormData) {
       const name = formData.get("name") as string
       const teamId = formData.get("teamId") as string
-      const status = formData.get("status") as
-         "inprogress" | "inreview" | "completed"
+      const status = formData.get("status") as "inprogress" | "inreview" | "completed"
       const description = formData.get("description") as string
-      const dueOn = format(date as Date, "dd MMM yyyy")
+      if (!date) return
+      const dueOn = date
       let formPayload: ProjectFormType = {
          name,
          teamId,
@@ -266,7 +269,10 @@ export default function NewProjectModal({
          priority,
       }
 
-      if (description) formPayload = { ...formPayload, description }
+      if (isUpdate) formPayload = { ...formPayload, description }
+      else {
+         if (description) formPayload = { ...formPayload, description }
+      }
 
       mutateProject(
          { payload: formPayload, projectId: projectId ?? "" },
@@ -312,10 +318,11 @@ export default function NewProjectModal({
                      <FieldLabel htmlFor="project-name">Project name</FieldLabel>
                      <div className="relative">
                         <Input
+                           key="name"
                            id="project-name"
                            type="text"
                            name="name"
-                           value={isUpdate ? currentProject?.name : ""}
+                           defaultValue={isUpdate ? currentProject?.name : ""}
                            placeholder="e.g. Website Redesign"
                            required
                         />
@@ -324,34 +331,36 @@ export default function NewProjectModal({
 
                   <div className="grid grid-cols-2 gap-4">
                      <Field className="gap-1.5">
-                        <FieldLabel>Team</FieldLabel>
+                        <FieldLabel htmlFor="teamId">Team</FieldLabel>
                         <StyledSelect
+                           key={currentProject?._id}
                            name="teamId"
                            options={TEAM_OPTIONS}
                            placeholder="Select team"
                            isUpdate={isUpdate}
-                           project={currentProject}
+                           value={currentProject?.teamId._id}
                         />
                      </Field>
                      <Field className="gap-1.5">
-                        <FieldLabel>Status</FieldLabel>
+                        <FieldLabel htmlFor="status">Status</FieldLabel>
                         <StyledSelect
+                           key={currentProject?._id}
                            name="status"
                            options={STATUS_OPTIONS}
                            placeholder="Select status"
                            isUpdate={isUpdate}
-                           project={currentProject}
+                           value={currentProject?.status}
                         />
                      </Field>
                   </div>
 
                   <Field className="gap-1.5">
-                     <FieldLabel>Due on</FieldLabel>
+                     <FieldLabel htmlFor="due-on">Due on</FieldLabel>
                      <StyledDateInput date={date} setDate={setDate} />
                   </Field>
 
                   <Field className="gap-1.5">
-                     <FieldLabel>Priority</FieldLabel>
+                     <FieldLabel htmlFor="priority">Priority</FieldLabel>
                      <PriorityRadioGroup value={priority} onChange={setPriority} />
                   </Field>
 
@@ -361,9 +370,11 @@ export default function NewProjectModal({
                         <span className="text-xs text-muted-foreground">Optional</span>
                      </div>
                      <textarea
+                        key="description"
                         id="project-desc"
                         name="description"
                         rows={3}
+                        defaultValue={isUpdate ? currentProject?.description : ""}
                         placeholder="Briefly describe the project goals, scope, or any important context..."
                         className={cn(
                            "w-full resize-none rounded-md border border-input bg-transparent px-2.5 py-2 text-sm shadow-xs",
@@ -381,12 +392,14 @@ export default function NewProjectModal({
                      variant="outline"
                      size="sm"
                      type="button"
-                     onClick={() => onOpenChange(false)}
+                     onClick={() =>
+                        onOpenChange(false)
+                     }
                   >
                      Cancel
                   </Button>
-                  <Button size="sm" type="submit">
-                     {isUpdate ? "Update" : "Create"} Project
+                  <Button disabled={isPending} size="sm" type="submit">
+                     {isPending ? (<Spinner />) : `${isUpdate ? "Update" : "Create"} Project`}
                   </Button>
                </DialogFooter>
             </form>
