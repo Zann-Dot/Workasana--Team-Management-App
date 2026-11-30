@@ -65,7 +65,7 @@ export default function ProjectView() {
    const [isUpdateOpen, setIsUpdateOpen] = useState(false)
    const [isDeleteOpen, setIsDeleteOpen] = useState(false)
    const { data: project, isLoading: isProjectLoading, isError } = useProject(id)
-   const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`);
+   const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`)
 
    const completedTask = data?.tasks?.filter(
       (t) => t.status === "completed"
@@ -80,7 +80,10 @@ export default function ProjectView() {
          {isError ? (
             <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-5 backdrop-blur">
                <nav className="flex items-center gap-3 text-sm">
-                  <WarningIcon className="text-destructive/40 dark:text-destructive/70" size={25} />
+                  <WarningIcon
+                     className="text-destructive/40 dark:text-destructive/70"
+                     size={25}
+                  />
                   <div className="flex flex-col text-xs text-blue-800/80 dark:text-blue-200/40">
                      <div>Cannot load project metadata.</div>
                      <div>Please Try Again Later</div>
@@ -219,12 +222,17 @@ export default function ProjectView() {
          <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
             <TaskFilters />
 
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col ">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                <TaskList projectId={id} />
             </div>
          </div>
 
-         <NewProjectModal open={isUpdateOpen} onOpenChange={setIsUpdateOpen} />
+         <NewProjectModal
+            isUpdate={true}
+            projectId={id}
+            open={isUpdateOpen}
+            onOpenChange={setIsUpdateOpen}
+         />
 
          <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
             <DialogContent className="sm:max-w-md">
@@ -238,8 +246,8 @@ export default function ProjectView() {
                      <span className="font-medium text-foreground">
                         {project?.name ?? "this project"}
                      </span>
-                     ? This action cannot be undone, and all tasks associated
-                     with this project will also be permanently deleted.
+                     ? This action cannot be undone, and all tasks associated with this
+                     project will also be permanently deleted.
                   </DialogDescription>
                </DialogHeader>
                <DialogFooter>

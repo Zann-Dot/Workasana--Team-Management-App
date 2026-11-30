@@ -1,4 +1,5 @@
 import {
+   ArrowRightIcon,
    CalendarBlankIcon,
    CheckSquareOffsetIcon,
    ClockCountdownIcon,
@@ -115,7 +116,8 @@ export default function TaskList({ projectId }: { projectId?: string }) {
                         <TableHead>Tags</TableHead>
                         <TableHead>Owners</TableHead>
                         <TableHead>Due Date</TableHead>
-                        <TableHead className="pr-5 text-right">Est.</TableHead>
+                        <TableHead className="pr-5">Est.</TableHead>
+                        <TableHead>Action</TableHead>
                      </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -134,7 +136,7 @@ function TaskRow({ task }: { task: Tasks }) {
    const status = STATUS_CONFIG[task.status] ?? STATUS_CONFIG.todo
 
    return (
-      <TableRow className="group hover:bg-muted/30">
+      <TableRow className="group hover:bg-muted/0">
          <TableCell className="pl-5">
             <div className="flex items-center gap-3">
                <span
@@ -215,11 +217,18 @@ function TaskRow({ task }: { task: Tasks }) {
             </span>
          </TableCell>
 
-         <TableCell className="pr-5 text-right">
+         <TableCell className="pr-5 ">
             <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
                <ClockCountdownIcon weight="duotone" className="size-3.5" />
                {task.timeToComplete}d
             </span>
+         </TableCell>
+
+         <TableCell>
+            <Button variant="secondary" className="text-primary dark:text-blue-600 hover:bg-primary/10 bg-primary/5">
+               View Task
+               <ArrowRightIcon />
+            </Button>
          </TableCell>
       </TableRow>
    )
