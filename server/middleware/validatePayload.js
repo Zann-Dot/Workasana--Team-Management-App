@@ -2,6 +2,7 @@
 async function validatePayload(req, res, next) {
    try {
       for (let key in req.body) {
+         if (key === "description") continue;
          const value = req.body[key];
          if (!value || value.length === 0)
             return res
@@ -12,7 +13,7 @@ async function validatePayload(req, res, next) {
       }
       next();
    } catch (error) {
-      res.status(500).json({ error: error.message });
+      res.status(400).json({ error: error.message });
    }
 }
 
