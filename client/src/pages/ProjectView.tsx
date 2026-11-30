@@ -32,7 +32,7 @@ import {
    DropdownMenuSeparator,
    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useProject } from "@/hooks/useProjects"
+import { useDeleteProject, useProject } from "@/hooks/useProjects"
 import { format } from "date-fns"
 import { useGetTasks } from "@/hooks/useTasks"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -64,16 +64,21 @@ export default function ProjectView() {
    const navigate = useNavigate()
    const [isUpdateOpen, setIsUpdateOpen] = useState(false)
    const [isDeleteOpen, setIsDeleteOpen] = useState(false)
-   const { data: project, isLoading: isProjectLoading, isFetching, isError } = useProject(id)
+   const {
+      data: project,
+      isLoading: isProjectLoading,
+      isFetching,
+      isError,
+   } = useProject(id)
    const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`)
+   const { mutate: deleteProject } = useDeleteProject()
 
+   const priorityInfo = PRIORITY_CONFIG[project?.priority as string]
+   const statusInfo = STATUS_CONFIG[project?.status as string]
+   const dueDate = project?.dueOn && format(project?.dueOn as Date, "MMM dd, yyyy")
    const completedTask = data?.tasks?.filter(
       (t) => t.status === "completed"
    ).length
-   const statusInfo = STATUS_CONFIG[project?.status as string]
-   const priorityInfo = PRIORITY_CONFIG[project?.priority as string]
-   const dueDate =
-      project?.dueOn && format(project?.dueOn as Date, "MMM dd, yyyy")
 
    const isProjectFetching = isProjectLoading || isFetching
 
@@ -263,7 +268,15 @@ export default function ProjectView() {
                   <Button
                      variant="destructive"
                      type="button"
-                     onClick={() => setIsDeleteOpen(false)}
+                     onClick={() => {
+                        id &&
+                           deleteProject(id, {
+                              onSettled: () => {
+                                 setIsDeleteOpen(false)
+                                 navigate("/projects")
+                              },
+                           })
+                     }}
                   >
                      Delete Project
                   </Button>

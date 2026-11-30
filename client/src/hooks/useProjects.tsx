@@ -1,4 +1,4 @@
-import { fetchProject, fetchProjects, postProject } from "@/api/projects"
+import { deleteProject, fetchProject, fetchProjects, postProject } from "@/api/projects"
 import { toast } from "@/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -6,7 +6,7 @@ export interface ProjectPayload {
     name: string
     teamId: string
     status: string
-    dueOn: Date | string
+    dueOn: Date | undefined
     priority: string
     description?: string
 }
@@ -81,5 +81,30 @@ export function useProject(projectId?: string) {
     return useQuery({
         queryFn: () => fetchProject(projectId),
         queryKey: ["project", projectId],
+    })
+}
+
+export function useDeleteProject() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: deleteProject,
+        onSuccess: (data: any) => {
+            queryClient.invalidateQueries({ queryKey: ["projects"] })
+            queryClient.invalidateQueries({ queryKey: ["dashboardStats"] })
+
+            toast.add({
+                title: data.message,
+                id: "success",
+                timeout: 2500,
+            })
+        },
+        onError: (error) => {
+            console.error(error.message)
+            toast.add({
+                title: error.message,
+                id: "error",
+                timeout: 2500,
+            })
+        }
     })
 }

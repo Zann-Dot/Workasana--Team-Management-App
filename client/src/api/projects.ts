@@ -9,3 +9,6 @@ export const fetchProjects = async (queryParams: string): Promise<ProjectRespons
 
 export const fetchProject = async (projectId?: string): Promise<Projects> =>
     api.get(`/api/projects/${projectId}`)
+
+export const deleteProject = async (projectId: string) =>
+    api.delete(`/api/projects/${projectId}`)
