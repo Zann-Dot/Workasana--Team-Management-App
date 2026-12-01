@@ -1,6 +1,6 @@
 function filterQuery(req, res, next) {
     try {
-        const { team, owner, tags, project, status, search } = req.query;
+        const { tId, uId, tags, pId, status, search } = req.query;
         let query = {};
         if (search) {
             const searchTerm = search.trim();
@@ -11,11 +11,11 @@ function filterQuery(req, res, next) {
                 { "team.name": searchRegex }
             ]
         }
+        if (tId) query.team = tId.trim();
+        if (pId) query.project = pId.trim();
+        if (uId) query.owners = { $in: uId.trim() };
         if (tags) query.tags = { $in: Array.isArray(tags) ? tags : [tags] };
-        if (team) query.team = team.trim();
-        if (owner) query.owners = { $in: owner.trim() };
         if (status) query.status = status.trim().toLowerCase();
-        if (project) query.project = project.trim();
         req.filterQueries = query;
         next();
     } catch (error) {
