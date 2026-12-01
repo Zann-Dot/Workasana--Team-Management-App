@@ -66,10 +66,10 @@ export type TaskQueriesType = {
    pId: string | undefined
    status: string | undefined
    priority: string | undefined
-   team: string | undefined
-   owner: string | undefined
+   tId: string | undefined
+   uId: string | undefined
    tags: string | undefined
-   dueDate: string | undefined
+   ttc: string | undefined
 }
 export default function ProjectView() {
    const { id } = useParams()
@@ -83,10 +83,10 @@ export default function ProjectView() {
       pId: id as string | undefined,
       status: undefined as string | undefined,
       priority: undefined as string | undefined,
-      team: undefined as string | undefined,
-      owner: undefined as string | undefined,
+      tId: undefined as string | undefined,
+      uId: undefined as string | undefined,
       tags: undefined as string | undefined,
-      dueDate: undefined as string | undefined,
+      ttc: undefined as string | undefined,
    }
 
    const { searchParams } = useFilterParams(taskQueries)

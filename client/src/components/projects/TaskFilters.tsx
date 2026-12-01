@@ -3,11 +3,11 @@ import {
    ArrowUpIcon,
    CircleDashedIcon,
    FunnelIcon,
+   XIcon,
 } from "@phosphor-icons/react"
 import { cn } from "cn"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
    Card,
@@ -17,10 +17,19 @@ import {
    CardHeader,
    CardTitle,
 } from "@/components/ui/card"
+import {
+   Select,
+   SelectContent,
+   SelectItem,
+   SelectTrigger,
+   SelectValue,
+} from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { useFilterParams } from "@/hooks/useFilterParams"
-import type { MouseEventHandler } from "react"
+import { useGetUsersForProject } from "@/hooks/useUser"
+import { useTeams } from "@/hooks/useTeams"
+import { Badge } from "../ui/badge"
 
 const STATUS_FILTERS = [
    { value: "all", label: "All Statuses" },
@@ -30,31 +39,33 @@ const STATUS_FILTERS = [
    { value: "blocked", label: "Blocked" },
 ]
 
-const TEAM_FILTERS = [
-   { value: "all", label: "All Teams" },
-   { value: "design", label: "Design" },
-   { value: "development", label: "Development" },
-   { value: "marketing", label: "Marketing" },
-   { value: "finance", label: "Finance" },
-   { value: "sales", label: "Sales" },
-]
-
-const OWNER_FILTERS = [
-   { value: "all", label: "All Owners", initials: null },
-   { value: "alex", label: "Alex Johnson", initials: "AJ" },
-   { value: "sarah", label: "Sarah Kim", initials: "SK" },
-   { value: "liam", label: "Liam Miller", initials: "LM" },
-   { value: "rachel", label: "Rachel Kumar", initials: "RK" },
-   { value: "paul", label: "Paul Nygard", initials: "PN" },
-]
-
 const TAG_OPTIONS = ["Urgent", "Bug", "Feature", "Design", "Dev", "Backend"]
 
 const SORT_OPTIONS = [
-   { value: "priority-high", label: "Priority — High to Low", dir: "down" },
-   { value: "priority-low", label: "Priority — Low to High", dir: "up" },
-   { value: "ttc-asc", label: "Time to Complete — Shortest", dir: "up" },
-   { value: "ttc-desc", label: "Time to Complete — Farthest", dir: "down" },
+   {
+      option: "priority",
+      value: "desc",
+      label: "Priority — High to Low",
+      dir: "down",
+   },
+   {
+      option: "priority",
+      value: "asc",
+      label: "Priority — Low to High",
+      dir: "up",
+   },
+   {
+      option: "timeToComplete",
+      value: "asc",
+      label: "Time to Complete — Shortest",
+      dir: "up",
+   },
+   {
+      option: "timeToComplete",
+      value: "desc",
+      label: "Time to Complete — Farthest",
+      dir: "down",
+   },
 ]
 
 const STATUS_DOT: Record<string, string> = {
@@ -70,14 +81,55 @@ export default function TaskFilters({
    taskQueries: TaskQueriesType
 }) {
    const { setFilters, resetFilter, filters } = useFilterParams(taskQueries)
+   const { data: OWNER_FILTERS } = useGetUsersForProject(filters.pId)
+   const { data: teams } = useTeams()
    const activeStatus = filters.status || "all"
-   const activeTeam = "all"
-   const activeOwner = "all"
-   const activeSort = "priority-high"
-   const activeTags: string[] = []
+   const activeTeam = filters.tId || "all"
+   const activeOwner = filters.uId || "all"
+   const activeTags = filters.tags || "all"
+   const activeSort = filters.priority
+      ? `priority:${filters.priority}`
+      : filters.ttc
+         ? `timeToComplete:${filters.ttc}`
+         : "all"
+
+   const selectedStatusLabel =
+      STATUS_FILTERS.find((s) => s.value === activeStatus)?.label ?? "All Statuses"
+
+   const selectedTeamLabel =
+      activeTeam === "all"
+         ? "All Teams"
+         : (teams?.find((t) => t._id === activeTeam)?.name ?? "All Teams")
+
+   const selectedOwnerLabel =
+      activeOwner === "all"
+         ? "All Owners"
+         : (OWNER_FILTERS?.find((o) => o._id === activeOwner)?.name ?? "All Owners")
+
+   const selectedSortLabel =
+      activeSort === "all"
+         ? "Default"
+         : (SORT_OPTIONS.find((s) => `${s.option}:${s.value}` === activeSort)
+            ?.label ?? "Default")
+
+   const handleSortChange = (val: string | null) => {
+      if (!val || val === "all") {
+         setFilters("priority", "all")
+         setFilters("ttc", "all")
+         return
+      }
+      const [option, dir] = val.split(":")
+      if (option === "priority") {
+         setFilters("ttc", "all")
+         setFilters("priority", dir)
+      } else {
+         setFilters("priority", "all")
+         setFilters(option, dir)
+      }
+   }
 
    return (
-      <Card className="sticky top-20 h-[75vh] w-full shrink-0 gap-0 lg:w-64">
+      <Card className="sticky top-20 h-full w-full shrink-0 gap-0 lg:w-64">
          <CardHeader className="border-b pb-4">
             <div className="flex items-center gap-2">
                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
@@ -95,76 +147,104 @@ export default function TaskFilters({
             </div>
          </CardHeader>
 
-         <CardContent className="[&::-webkit-scrollbar-thumb] flex flex-col gap-5 overflow-auto pt-4 [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent">
+         <CardContent className="flex flex-col gap-4 py-4">
             <FilterSection label="Status">
-               {STATUS_FILTERS.map((sf) => (
-                  <FilterButton
-                     key={sf.value}
-                     onClick={() => setFilters("status", sf.value)}
-                     active={activeStatus === sf.value}
-                  >
-                     {sf.value === "all" ? (
-                        <CircleDashedIcon
-                           weight="bold"
-                           className="size-3 text-muted-foreground"
-                        />
-                     ) : (
-                        <span
-                           className={cn("size-2 rounded-full", STATUS_DOT[sf.value])}
-                        />
-                     )}
-                     {sf.label}
-                  </FilterButton>
-               ))}
+               <Select
+                  value={activeStatus}
+                  onValueChange={(val) => setFilters("status", val ?? "all")}
+               >
+                  <SelectTrigger size="sm" className="w-full text-xs">
+                     <SelectValue>{selectedStatusLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                     {STATUS_FILTERS.map((sf) => (
+                        <SelectItem key={sf.value} value={sf.value} className="text-xs">
+                           {sf.value === "all" ? (
+                              <CircleDashedIcon
+                                 weight="bold"
+                                 className="size-3.5 text-muted-foreground"
+                              />
+                           ) : (
+                              <span
+                                 className={cn("size-2 rounded-full", STATUS_DOT[sf.value])}
+                              />
+                           )}
+                           {sf.label}
+                        </SelectItem>
+                     ))}
+                  </SelectContent>
+               </Select>
             </FilterSection>
-
-            <Separator />
 
             <FilterSection label="Team">
-               {TEAM_FILTERS.map((tf) => (
-                  <FilterButton key={tf.value} active={activeTeam === tf.value}>
-                     {tf.value === "all" ? (
+               <Select
+                  value={activeTeam}
+                  onValueChange={(val) => setFilters("tId", val ?? "all")}
+               >
+                  <SelectTrigger size="sm" className="w-full text-xs">
+                     <SelectValue>{selectedTeamLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectItem value="all" className="text-xs">
                         <CircleDashedIcon
                            weight="bold"
-                           className="size-3 text-muted-foreground"
+                           className="size-3.5 text-muted-foreground"
                         />
-                     ) : (
-                        <span className="size-1.5 rounded-full bg-primary/60" />
-                     )}
-                     {tf.label}
-                  </FilterButton>
-               ))}
+                        All Teams
+                     </SelectItem>
+                     {teams?.map((tf) => (
+                        <SelectItem key={tf._id} value={tf._id} className="text-xs">
+                           <span className="size-1.5 rounded-full bg-primary/60" />
+                           {tf.name}
+                        </SelectItem>
+                     ))}
+                  </SelectContent>
+               </Select>
             </FilterSection>
-
-            <Separator />
 
             <FilterSection label="Owner">
-               {OWNER_FILTERS.map((of) => (
-                  <FilterButton key={of.value} active={activeOwner === of.value}>
-                     {of.initials ? (
-                        <Avatar className="size-4">
-                           <AvatarFallback className="text-[8px] font-bold">
-                              {of.initials}
-                           </AvatarFallback>
-                        </Avatar>
-                     ) : (
+               <Select
+                  value={activeOwner}
+                  onValueChange={(val) => setFilters("uId", val ?? "all")}
+               >
+                  <SelectTrigger size="sm" className="w-full text-xs">
+                     <SelectValue>{selectedOwnerLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectItem value="all" className="text-xs">
                         <CircleDashedIcon
                            weight="bold"
-                           className="size-3 text-muted-foreground"
+                           className="size-3.5 text-muted-foreground"
                         />
-                     )}
-                     {of.label}
-                  </FilterButton>
-               ))}
+                        All Owners
+                     </SelectItem>
+                     {OWNER_FILTERS?.map((of) => (
+                        <SelectItem key={of._id} value={of._id} className="text-xs">
+                           <Avatar className="size-4">
+                              <AvatarFallback className="text-[8px] font-bold">
+                                 {of.name
+                                    .split(" ")
+                                    .map((s) => s.charAt(0).toUpperCase())
+                                    .join("")}
+                              </AvatarFallback>
+                           </Avatar>
+                           {of.name}
+                        </SelectItem>
+                     ))}
+                  </SelectContent>
+               </Select>
             </FilterSection>
-
-            <Separator />
 
             <FilterSection label="Tags">
                <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {TAG_OPTIONS.map((tag) => (
                      <Badge
                         key={tag}
+                        onClick={() => {
+                           activeTags === tag
+                              ? setFilters("tags", "all")
+                              : setFilters("tags", tag)
+                        }}
                         variant={activeTags.includes(tag) ? "default" : "secondary"}
                         className={cn(
                            "cursor-pointer text-[10px] transition-colors select-none",
@@ -174,6 +254,7 @@ export default function TaskFilters({
                         )}
                      >
                         {tag}
+                        {activeTags.includes(tag) && <XIcon />}
                      </Badge>
                   ))}
                </div>
@@ -182,24 +263,46 @@ export default function TaskFilters({
             <Separator />
 
             <FilterSection label="Sort By">
-               {SORT_OPTIONS.map((so) => (
-                  <FilterButton key={so.value} active={activeSort === so.value}>
-                     {so.dir === "up" ? (
-                        <ArrowUpIcon weight="bold" className="size-3" />
-                     ) : (
-                        <ArrowDownIcon weight="bold" className="size-3" />
-                     )}
-                     {so.label}
-                  </FilterButton>
-               ))}
+               <Select value={activeSort} onValueChange={handleSortChange}>
+                  <SelectTrigger size="sm" className="w-full text-xs">
+                     <SelectValue>{selectedSortLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectItem value="all" className="text-xs">
+                        <CircleDashedIcon
+                           weight="bold"
+                           className="size-3.5 text-muted-foreground"
+                        />
+                        Default
+                     </SelectItem>
+                     {SORT_OPTIONS.map((so) => {
+                        const itemValue = `${so.option}:${so.value}`
+                        return (
+                           <SelectItem
+                              key={itemValue}
+                              value={itemValue}
+                              className="text-xs"
+                           >
+                              {so.dir === "up" ? (
+                                 <ArrowUpIcon weight="bold" className="size-3.5" />
+                              ) : (
+                                 <ArrowDownIcon weight="bold" className="size-3.5" />
+                              )}
+                              {so.label}
+                           </SelectItem>
+                        )
+                     })}
+                  </SelectContent>
+               </Select>
             </FilterSection>
          </CardContent>
-         <CardFooter className="flex flex-col">
+
+         <CardFooter className="flex flex-col border-t pt-3">
             <Button
                variant="ghost"
                size="sm"
                type="button"
-               className="text-xs text-muted-foreground"
+               className="w-full text-xs text-muted-foreground"
                onClick={() => resetFilter()}
             >
                Reset All Filters
@@ -221,32 +324,7 @@ function FilterSection({
          <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {label}
          </span>
-         <div className="flex flex-col gap-1">{children}</div>
-      </div>
-   )
-}
-
-function FilterButton({
-   active,
-   children,
-   onClick,
-}: {
-   active: boolean
-   children: React.ReactNode
-   onClick?: MouseEventHandler<HTMLButtonElement>
-}) {
-   return (
-      <button
-         onClick={onClick}
-         type="button"
-         className={cn(
-            "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
-            active
-               ? "bg-primary/10 text-primary dark:text-blue-500/85"
-               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-         )}
-      >
          {children}
-      </button>
+      </div>
    )
 }

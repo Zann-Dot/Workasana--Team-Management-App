@@ -19,7 +19,7 @@ export interface OwnersMultiSelectProps {
 export default function OwnersMultiSelect({
    selected,
    onChange,
-   teamId
+   teamId,
 }: OwnersMultiSelectProps) {
    const [openDropdown, setOpenDropdown] = useState(false)
    const { data: members } = useGetUsersForTeam(teamId)
@@ -46,7 +46,7 @@ export default function OwnersMultiSelect({
             )}
          >
             <div className="flex flex-1 flex-wrap items-center gap-1.5">
-               {selectedMembers?.length === 0 ? (
+               {selectedMembers?.length === 0 || !selectedMembers ? (
                   <span className="flex items-center gap-2 text-muted-foreground">
                      <UserPlusIcon weight="duotone" className="size-4" />
                      Assign team members...
