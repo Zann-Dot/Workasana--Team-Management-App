@@ -57,13 +57,13 @@ taskRouter.post(
 taskRouter.get("/tasks", filterQuery, async (req, res) => {
    try {
       const filters = req.filterQueries;
-      const { timeToComplete, priority } = req.query;
+      const { ttc, priority } = req.query;
       const page = parseInt(req.query.page) || 1;
       const limit = parseInt(req.query.limit);
-      const sort = { createdAt: -1 };
-      if (timeToComplete && (filters.status !== "completed" || !filters.status)) {
+      let sort = { createdAt: -1 };
+      if (ttc && (filters.status !== "completed" || !filters.status)) {
          if (!filters.status) filters.status = { $ne: "completed" };
-         sort = { timeToComplete };
+         sort = { ttc };
       }
 
       if (priority) {
