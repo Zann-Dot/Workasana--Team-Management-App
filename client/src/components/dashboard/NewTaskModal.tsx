@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react"
+import { useState } from "react"
 import {
    BuildingsIcon,
    CaretDownIcon,
@@ -14,8 +14,6 @@ import {
    TextTIcon,
 } from "@phosphor-icons/react"
 import { cn } from "cn"
-
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
    Dialog,
@@ -27,9 +25,9 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import OwnersMultiSelect, { DEMO_OWNERS } from "./task/OwnersMultiSelect"
+import OwnersMultiSelect from "./task/OwnersMultiSelect"
 import TagsMultiSelect from "./task/TagsMultiSelect"
-import { useCreateTask, type Tasks } from "@/hooks/useTasks"
+import { useCreateTask, type TaskPayload } from "@/hooks/useTasks"
 import { Toaster } from "../ui/toast"
 import { useProjects } from "@/hooks/useProjects"
 import { useTeams } from "@/hooks/useTeams"
@@ -82,7 +80,6 @@ const STATUS_OPTIONS = [
    },
 ]
 
-
 interface NewTaskModalProps {
    open: boolean
    onOpenChange: (open: boolean) => void
@@ -90,29 +87,29 @@ interface NewTaskModalProps {
 
 
 export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) {
-   const { mutate: createTask, isSuccess } = useCreateTask();
-   const { data: teams } = useTeams()
-   const { data } = useProjects();
-   const projects = data?.projects;
-
    const [taskName, setTaskName] = useState("")
-   const [projectId, setProjectId] = useState<string | null>(null)
-   const [teamId, setTeamId] = useState<string | null>(null)
+   const [projectId, setProjectId] = useState<string | undefined>(undefined)
+   const [teamId, setTeamId] = useState<string | undefined>(undefined)
    const [owners, setOwners] = useState<string[]>([])
    const [priority, setPriority] = useState("medium")
    const [status, setStatus] = useState("todo")
    const [timeToComplete, setTimeToComplete] = useState<number | string>(3)
    const [selectedTags, setSelectedTags] = useState<string[]>(["Feature", "Dev"])
 
+   const { mutate: createTask, isSuccess } = useCreateTask();
+   const { data: teams } = useTeams()
+   const { data } = useProjects();
+   const projects = data?.projects;
 
    const handleClose = () => {
       onOpenChange(false)
+      reset()
    }
 
    function reset() {
       setTaskName("");
-      setProjectId(null)
-      setTeamId(null)
+      setProjectId(undefined)
+      setTeamId(undefined)
       setOwners([])
       setPriority("medium")
       setStatus("todo")
@@ -121,7 +118,7 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
    }
 
    function handleTaskSubmit() {
-      const taskPayload: Tasks = {
+      const taskPayload: TaskPayload = {
          name: taskName,
          project: projectId || "",
          team: teamId || "",
@@ -142,7 +139,7 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
       <Dialog open={open} onOpenChange={onOpenChange}>
          <DialogContent
             className="max-h-[92vh] overflow-y-auto scrollbar-none sm:max-w-xl"
-            showCloseButton
+            showCloseButton={false}
          >
             {!isSuccess && <Toaster />}
             <div className="flex flex-col gap-6">
@@ -269,7 +266,7 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                            {owners.length} assigned
                         </span>
                      </div>
-                     <OwnersMultiSelect selected={owners} onChange={setOwners} />
+                     <OwnersMultiSelect teamId={teamId} selected={owners} onChange={setOwners} />
                   </Field>
 
 

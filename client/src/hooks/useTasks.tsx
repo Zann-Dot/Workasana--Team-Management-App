@@ -3,6 +3,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Users } from "./useUser"
 import { toast } from "@/components/ui/toast"
 
+export interface TaskPayload {
+    name: string;
+    project: string;
+    team: string;
+    owners: string[];
+    priority: string;
+    status: string;
+    timeToComplete: string | number;
+    tags: string[];
+}
+
 export interface Tasks {
     _id?: string
     name: string

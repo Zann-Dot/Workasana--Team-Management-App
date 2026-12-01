@@ -8,45 +8,21 @@ import {
 import { cn } from "cn"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { useGetUsers } from "@/hooks/useUser"
-
-export interface OwnerMember {
-   id: string
-   name: string
-   initials: string
-   role: string
-}
-
-export const DEMO_OWNERS: OwnerMember[] = [
-   { id: "user-1", name: "Alex Johnson", initials: "AJ", role: "Frontend Lead" },
-   { id: "user-2", name: "Sarah Kim", initials: "SK", role: "Product Designer" },
-   { id: "user-3", name: "Liam Miller", initials: "LM", role: "Fullstack Dev" },
-   { id: "user-4", name: "Rachel Kumar", initials: "RK", role: "Backend Dev" },
-   {
-      id: "user-5",
-      name: "Paul Nygard",
-      initials: "PN",
-      role: "DevOps Engineer",
-   },
-   {
-      id: "user-6",
-      name: "Taylor Swift",
-      initials: "TS",
-      role: "Marketing Lead",
-   },
-]
+import { useGetUsersForTeam } from "@/hooks/useUser"
 
 export interface OwnersMultiSelectProps {
    selected: string[]
+   teamId?: string
    onChange: (ids: string[]) => void
 }
 
 export default function OwnersMultiSelect({
    selected,
    onChange,
+   teamId
 }: OwnersMultiSelectProps) {
    const [openDropdown, setOpenDropdown] = useState(false)
-   const { data: members } = useGetUsers()
+   const { data: members } = useGetUsersForTeam(teamId)
 
    const toggleMember = (id: string) => {
       if (selected.includes(id)) {
@@ -130,7 +106,7 @@ export default function OwnersMultiSelect({
                />
                <div className="absolute top-full left-0 z-50 mt-1 max-h-56 w-full animate-in overflow-y-auto rounded-lg border bg-popover p-1 shadow-md fade-in-0 zoom-in-95">
                   <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                     Select assignees
+                     Select team first
                   </div>
                   <div className="space-y-0.5">
                      {members?.map((member) => {
@@ -164,7 +140,7 @@ export default function OwnersMultiSelect({
                                  <div className="flex flex-col text-left">
                                     <span className="text-foreground">{member.name}</span>
                                     <span className="text-[10px] text-muted-foreground">
-                                       {/* {member.role} */}
+                                       {member.team.name}
                                     </span>
                                  </div>
                               </div>

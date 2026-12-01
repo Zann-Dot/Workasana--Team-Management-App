@@ -1,5 +1,6 @@
-import { getUsers, loginAuth, resetPassword, signup } from "@/api/user"
+import { getUsers, getUsersForTeam, loginAuth, resetPassword, signup } from "@/api/user"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { Teams } from "./useTeams"
 export type Login = {
     email: string
     password: string
@@ -9,12 +10,14 @@ export type Signup = {
     name?: string
     email: string
     password: string
+    team: string
 }
 
 export interface Users {
     _id: string,
     name: string,
     email: string,
+    team: Teams,
     password: string,
     createdAt: string,
     updatedAt: string,
@@ -57,5 +60,12 @@ export function useGetUsers() {
     return useQuery({
         queryFn: getUsers,
         queryKey: ["users"]
+    })
+}
+
+export function useGetUsersForTeam(teamId?: string) {
+    return useQuery({
+        queryFn: () => getUsersForTeam(teamId),
+        queryKey: ["users", "team-users"]
     })
 }
