@@ -2,6 +2,7 @@ import express from "express";
 import validatePayload from "../middleware/validatePayload.js";
 import getHashedPassword from "../middleware/hashPassword.js";
 import Users from "../models/Users.js";
+import Task from "../models/Task.js";
 import validateLoginCredential from "../middleware/loginValidation.js";
 import jwt from "jsonwebtoken";
 import authenticateToken from "../middleware/authenticateToken.js";
@@ -128,5 +129,32 @@ userRouter.post(
       res.json({ success: true });
    },
 );
+
+userRouter.get("/users/projects/:projectId", async (req, res) => {
+   try {
+      const { projectId } = req.params;
+      const ownerIds = await Task.distinct("owners", { project: projectId });
+      const users = await Users.find({ _id: { $in: ownerIds } })
+         .select("-password")
+         .lean();
+      res.json(users);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
+userRouter.get("/users/teams/:teamId", async (req, res) => {
+   try {
+      const { teamId } = req.params;
+      const users = await Users.find({ team: teamId })
+         .select("-password")
+         .lean()
+      if (!users)
+         return res.status(404).json({ error: "No users found" })
+      res.json(users);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
 
 export default userRouter;
