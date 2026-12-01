@@ -32,6 +32,10 @@ import {
 import { useGetTasks, type TaskResponse, type Tasks } from "@/hooks/useTasks"
 import { format } from "date-fns"
 import type { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
+import Pagination from "../Pagination"
+import { useFilterParams } from "@/hooks/useFilterParams"
+import type { TaskQueriesType } from "@/pages/ProjectView"
+import { Link } from "react-router"
 
 const STATUS_CONFIG: Record<
    string,
@@ -65,11 +69,25 @@ const PRIORITY_DOT: Record<string, string> = {
    low: "bg-emerald-500",
 }
 
-export default function TaskList({ projectId }: { projectId?: string }) {
-   const { data, isError, isLoading, refetch } = useGetTasks(
-      `project=${projectId}`
+interface TaskListProps {
+   projectId?: string
+   taskQueries: TaskQueriesType
+   param: URLSearchParams
+   setTaskModalOpen: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+export default function TaskList({
+   taskQueries,
+   param,
+   setTaskModalOpen,
+}: TaskListProps) {
+   const { filters, setFilters } = useFilterParams(taskQueries)
+   const { data, isError, isLoading, refetch, isPlaceholderData } = useGetTasks(
+      param.toString()
    )
-   const tasks = data?.tasks
+   const { currentPage, tasks, totalPages } = (data as TaskResponse) || {}
+   const prevPage = Number(filters.page)
+
    return (
       <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -92,7 +110,12 @@ export default function TaskList({ projectId }: { projectId?: string }) {
                   />
                </div>
 
-               <Button size="sm" type="button" className="gap-1.5">
+               <Button
+                  size="sm"
+                  type="button"
+                  className="gap-1.5"
+                  onClick={() => setTaskModalOpen(true)}
+               >
                   <PlusIcon weight="bold" className="size-4" />
                   New Task
                </Button>
@@ -127,6 +150,15 @@ export default function TaskList({ projectId }: { projectId?: string }) {
                   </TableBody>
                </Table>
             )}
+            <div className="px-5">
+               <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  isPlaceholderData={isPlaceholderData}
+                  setFilters={setFilters}
+                  prevPage={prevPage}
+               />
+            </div>
          </CardContent>
       </Card>
    )
@@ -217,7 +249,7 @@ function TaskRow({ task }: { task: Tasks }) {
             </span>
          </TableCell>
 
-         <TableCell className="pr-5 ">
+         <TableCell className="pr-5">
             <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
                <ClockCountdownIcon weight="duotone" className="size-3.5" />
                {task.timeToComplete}d
@@ -225,8 +257,12 @@ function TaskRow({ task }: { task: Tasks }) {
          </TableCell>
 
          <TableCell>
-            <Button variant="secondary" className="text-primary dark:text-blue-600 hover:bg-primary/10 bg-primary/5">
-               View Task
+            <Button
+               variant="secondary"
+               className="bg-primary/5 text-primary hover:bg-primary/10 dark:text-blue-600"
+               render={<Link to={`/projects/task/${task._id}`} />}
+            >
+               View
                <ArrowRightIcon />
             </Button>
          </TableCell>

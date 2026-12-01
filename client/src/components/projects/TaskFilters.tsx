@@ -13,10 +13,14 @@ import {
    Card,
    CardContent,
    CardDescription,
+   CardFooter,
    CardHeader,
    CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import type { TaskQueriesType } from "@/pages/ProjectView"
+import { useFilterParams } from "@/hooks/useFilterParams"
+import type { MouseEventHandler } from "react"
 
 const STATUS_FILTERS = [
    { value: "all", label: "All Statuses" },
@@ -24,13 +28,6 @@ const STATUS_FILTERS = [
    { value: "inprogress", label: "In Progress" },
    { value: "completed", label: "Completed" },
    { value: "blocked", label: "Blocked" },
-]
-
-const PRIORITY_FILTERS = [
-   { value: "all", label: "All Priorities" },
-   { value: "high", label: "High" },
-   { value: "medium", label: "Medium" },
-   { value: "low", label: "Low" },
 ]
 
 const TEAM_FILTERS = [
@@ -60,13 +57,6 @@ const SORT_OPTIONS = [
    { value: "ttc-desc", label: "Time to Complete — Farthest", dir: "down" },
 ]
 
-
-const PRIORITY_DOT: Record<string, string> = {
-   high: "bg-destructive",
-   medium: "bg-amber-500",
-   low: "bg-emerald-500",
-}
-
 const STATUS_DOT: Record<string, string> = {
    todo: "bg-muted-foreground",
    inprogress: "bg-amber-500",
@@ -74,16 +64,20 @@ const STATUS_DOT: Record<string, string> = {
    blocked: "bg-destructive",
 }
 
-export default function TaskFilters() {
-   const activeStatus = "all"
-   const activePriority = "all"
+export default function TaskFilters({
+   taskQueries,
+}: {
+   taskQueries: TaskQueriesType
+}) {
+   const { setFilters, resetFilter, filters } = useFilterParams(taskQueries)
+   const activeStatus = filters.status || "all"
    const activeTeam = "all"
    const activeOwner = "all"
    const activeSort = "priority-high"
    const activeTags: string[] = []
 
    return (
-      <Card className="sticky top-20 h-fit w-full shrink-0 lg:w-64">
+      <Card className="sticky top-20 h-[75vh] w-full shrink-0 gap-0 lg:w-64">
          <CardHeader className="border-b pb-4">
             <div className="flex items-center gap-2">
                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
@@ -101,12 +95,12 @@ export default function TaskFilters() {
             </div>
          </CardHeader>
 
-         <CardContent className="flex flex-col gap-5 pt-4">
-
+         <CardContent className="[&::-webkit-scrollbar-thumb] flex flex-col gap-5 overflow-auto pt-4 [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent">
             <FilterSection label="Status">
                {STATUS_FILTERS.map((sf) => (
                   <FilterButton
                      key={sf.value}
+                     onClick={() => setFilters("status", sf.value)}
                      active={activeStatus === sf.value}
                   >
                      {sf.value === "all" ? (
@@ -116,10 +110,7 @@ export default function TaskFilters() {
                         />
                      ) : (
                         <span
-                           className={cn(
-                              "size-2 rounded-full",
-                              STATUS_DOT[sf.value]
-                           )}
+                           className={cn("size-2 rounded-full", STATUS_DOT[sf.value])}
                         />
                      )}
                      {sf.label}
@@ -129,40 +120,9 @@ export default function TaskFilters() {
 
             <Separator />
 
-
-            <FilterSection label="Priority">
-               {PRIORITY_FILTERS.map((pf) => (
-                  <FilterButton
-                     key={pf.value}
-                     active={activePriority === pf.value}
-                  >
-                     {pf.value === "all" ? (
-                        <CircleDashedIcon
-                           weight="bold"
-                           className="size-3 text-muted-foreground"
-                        />
-                     ) : (
-                        <span
-                           className={cn(
-                              "size-2 rounded-full",
-                              PRIORITY_DOT[pf.value]
-                           )}
-                        />
-                     )}
-                     {pf.label}
-                  </FilterButton>
-               ))}
-            </FilterSection>
-
-            <Separator />
-
-
             <FilterSection label="Team">
                {TEAM_FILTERS.map((tf) => (
-                  <FilterButton
-                     key={tf.value}
-                     active={activeTeam === tf.value}
-                  >
+                  <FilterButton key={tf.value} active={activeTeam === tf.value}>
                      {tf.value === "all" ? (
                         <CircleDashedIcon
                            weight="bold"
@@ -178,13 +138,9 @@ export default function TaskFilters() {
 
             <Separator />
 
-
             <FilterSection label="Owner">
                {OWNER_FILTERS.map((of) => (
-                  <FilterButton
-                     key={of.value}
-                     active={activeOwner === of.value}
-                  >
+                  <FilterButton key={of.value} active={activeOwner === of.value}>
                      {of.initials ? (
                         <Avatar className="size-4">
                            <AvatarFallback className="text-[8px] font-bold">
@@ -204,17 +160,14 @@ export default function TaskFilters() {
 
             <Separator />
 
-
             <FilterSection label="Tags">
                <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {TAG_OPTIONS.map((tag) => (
                      <Badge
                         key={tag}
-                        variant={
-                           activeTags.includes(tag) ? "default" : "secondary"
-                        }
+                        variant={activeTags.includes(tag) ? "default" : "secondary"}
                         className={cn(
-                           "cursor-pointer select-none text-[10px] transition-colors",
+                           "cursor-pointer text-[10px] transition-colors select-none",
                            activeTags.includes(tag)
                               ? "bg-primary/20 text-primary hover:bg-primary/30 dark:text-blue-400"
                               : "hover:bg-muted"
@@ -228,13 +181,9 @@ export default function TaskFilters() {
 
             <Separator />
 
-
             <FilterSection label="Sort By">
                {SORT_OPTIONS.map((so) => (
-                  <FilterButton
-                     key={so.value}
-                     active={activeSort === so.value}
-                  >
+                  <FilterButton key={so.value} active={activeSort === so.value}>
                      {so.dir === "up" ? (
                         <ArrowUpIcon weight="bold" className="size-3" />
                      ) : (
@@ -244,22 +193,21 @@ export default function TaskFilters() {
                   </FilterButton>
                ))}
             </FilterSection>
-
-            <Separator />
-
+         </CardContent>
+         <CardFooter className="flex flex-col">
             <Button
                variant="ghost"
                size="sm"
                type="button"
                className="text-xs text-muted-foreground"
+               onClick={() => resetFilter()}
             >
                Reset All Filters
             </Button>
-         </CardContent>
+         </CardFooter>
       </Card>
    )
 }
-
 
 function FilterSection({
    label,
@@ -281,12 +229,15 @@ function FilterSection({
 function FilterButton({
    active,
    children,
+   onClick,
 }: {
    active: boolean
    children: React.ReactNode
+   onClick?: MouseEventHandler<HTMLButtonElement>
 }) {
    return (
       <button
+         onClick={onClick}
          type="button"
          className={cn(
             "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors",

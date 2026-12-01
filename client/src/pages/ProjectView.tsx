@@ -37,6 +37,8 @@ import { format } from "date-fns"
 import { useGetTasks } from "@/hooks/useTasks"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
+import { useFilterParams } from "@/hooks/useFilterParams"
+import NewTaskModal from "@/components/dashboard/NewTaskModal"
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
    inprogress: {
@@ -59,18 +61,44 @@ const PRIORITY_CONFIG: Record<string, { label: string; dotClass: string }> = {
    low: { label: "Low", dotClass: "bg-emerald-500" },
 }
 
+export type TaskQueriesType = {
+   page: string
+   pId: string | undefined
+   status: string | undefined
+   priority: string | undefined
+   team: string | undefined
+   owner: string | undefined
+   tags: string | undefined
+   dueDate: string | undefined
+}
 export default function ProjectView() {
    const { id } = useParams()
    const navigate = useNavigate()
    const [isUpdateOpen, setIsUpdateOpen] = useState(false)
+   const [taskModalOpen, setTaskModalOpen] = useState(false)
    const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+
+   const taskQueries: TaskQueriesType = {
+      page: "1" as string,
+      pId: id as string | undefined,
+      status: undefined as string | undefined,
+      priority: undefined as string | undefined,
+      team: undefined as string | undefined,
+      owner: undefined as string | undefined,
+      tags: undefined as string | undefined,
+      dueDate: undefined as string | undefined,
+   }
+
+   const { searchParams } = useFilterParams(taskQueries)
+   const param = new URLSearchParams(searchParams)
+
    const {
       data: project,
       isLoading: isProjectLoading,
       isFetching,
       isError,
    } = useProject(id)
-   const { data, isLoading: isTaskLoading } = useGetTasks(`project=${id}`)
+   const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
    const { mutate: deleteProject } = useDeleteProject()
 
    const priorityInfo = PRIORITY_CONFIG[project?.priority as string]
@@ -208,7 +236,8 @@ export default function ProjectView() {
                         ) : (
                            <span className="flex items-center gap-1.5">
                               <CalendarBlankIcon weight="duotone" className="size-4" />
-                              Due {project && format(project?.dueOn as Date, "MMM dd, yyyy")}
+                              Due{" "}
+                              {project && format(project?.dueOn as Date, "MMM dd, yyyy")}
                            </span>
                         )}
 
@@ -226,10 +255,14 @@ export default function ProjectView() {
          )}
 
          <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
-            <TaskFilters />
+            <TaskFilters taskQueries={taskQueries} />
 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-               <TaskList projectId={id} />
+               <TaskList
+                  setTaskModalOpen={setTaskModalOpen}
+                  taskQueries={taskQueries}
+                  param={param}
+               />
             </div>
          </div>
 
@@ -239,6 +272,8 @@ export default function ProjectView() {
             open={isUpdateOpen}
             onOpenChange={setIsUpdateOpen}
          />
+
+         <NewTaskModal onOpenChange={setTaskModalOpen} open={taskModalOpen} />
 
          <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
             <DialogContent className="sm:max-w-md">
