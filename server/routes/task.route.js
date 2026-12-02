@@ -6,53 +6,43 @@ import validateReferences from "../middleware/validateReferences.js";
 import filterQuery from "../middleware/filterQuery.js";
 const taskRouter = express.Router();
 
-taskRouter.post(
-   "/tasks",
-   authenticateToken,
-   validatePayload,
-   validateReferences,
-   async (req, res) => {
-      try {
-         const taskId = req.query.id?.trim();
-         const { tags } = req.body
+taskRouter.post("/tasks", authenticateToken, validatePayload, validateReferences, async (req, res) => {
+   try {
+      const taskId = req.query.id?.trim();
+      const { tags, status } = req.body;
+      const completedAt = status === "completed" ? new Date() : null;
 
-         if (Array.isArray(tags) && tags.length > 3)
-            return res
-               .status(400)
-               .json({ error: "Cannot add more than 3 tags." });
+      if (Array.isArray(tags) && tags.length > 3)
+         return res.status(400).json({ error: "Cannot add more than 3 tags." });
 
-         if (taskId) {
-            const task = await Tasks.findByIdAndUpdate(taskId, req.body, {
-               new: true,
-            });
-            if (!task)
-               return res
-                  .status(400)
-                  .json({ error: "Something went wrong, cannot update task" });
+      if (taskId) {
+         const task = await Tasks.findByIdAndUpdate(
+            taskId,
+            { ...req.body, completedAt },
+            { new: true },
+         );
+         if (!task) return res.status(400).json({ error: "Something went wrong, cannot update task" });
 
-            res.json({
-               success: true,
-               message: "Successfully updated task.",
-               updatedTask: task,
-            });
-         } else {
-            const newTask = await Tasks.create(req.body);
-            if (!newTask)
-               return res
-                  .status(400)
-                  .json({ error: "Something went wrong, cannot create the task" });
+         res.json({
+            success: true,
+            message: "Successfully updated task.",
+            updatedTask: task,
+         });
+      } else {
+         const newTask = await Tasks.create({ ...req.body, completedAt });
+         if (!newTask)
+            return res.status(400).json({ error: "Something went wrong, cannot create the task" });
 
-            res.json({
-               success: true,
-               message: "Successfully created task.",
-               newTask,
-            });
-         }
-      } catch (error) {
-         res.status(500).json({ error: error.message });
+         res.json({
+            success: true,
+            message: "Successfully created task.",
+            newTask,
+         });
       }
-   },
-);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
 
 taskRouter.get("/tasks", filterQuery, async (req, res) => {
    try {
@@ -67,7 +57,7 @@ taskRouter.get("/tasks", filterQuery, async (req, res) => {
       }
 
       if (priority) {
-         sort = { priorityWeight: priority }
+         sort = { priorityWeight: priority };
       }
 
       const [totalTasks, tasks] = await Promise.all([
@@ -102,8 +92,7 @@ taskRouter.delete("/tasks", async (req, res) => {
       const objectIds = taskId.map((id) => new Types.ObjectId(id));
       const deletedTasks = await Tasks.deleteMany({ _id: { $in: objectIds } });
 
-      if (deletedTasks.deletedCount === 0)
-         return res.status(404).json({ error: "No task deleted" });
+      if (deletedTasks.deletedCount === 0) return res.status(404).json({ error: "No task deleted" });
 
       const message = `${deletedTasks.deletedCount} ${deletedTasks.deletedCount === 1 ? "task" : "tasks"} deleted successfully.`;
       res.json({
