@@ -1,4 +1,4 @@
-import type { TaskResponse, TaskPayload } from "@/hooks/useTasks"
+import type { TaskResponse, TaskPayload, Tasks } from "@/hooks/useTasks"
 import api from "./axiosClient"
 
 export const fetchTasks = async (queryParams: string): Promise<TaskResponse> =>
@@ -6,3 +6,6 @@ export const fetchTasks = async (queryParams: string): Promise<TaskResponse> =>
 
 export const postTask = async (payload: TaskPayload) =>
     api.post("/api/tasks", payload)
+
+export const fetchTask = async (taskId: string): Promise<Tasks> =>
+    api.get(`/api/tasks/${taskId}`)

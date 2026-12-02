@@ -1,4 +1,4 @@
-import { fetchTasks, postTask } from "@/api/tasks"
+import { fetchTask, fetchTasks, postTask } from "@/api/tasks"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Users } from "./useUser"
 import { toast } from "@/components/ui/toast"
@@ -41,6 +41,13 @@ export function useGetTasks(queryParams: string = "") {
     return useQuery<TaskResponse>({
         queryFn: () => fetchTasks(queryParams),
         queryKey: ["tasks", { queryParams }],
+    })
+}
+
+export function useTask(taskId: string = "") {
+    return useQuery({
+        queryFn: () => fetchTask(taskId),
+        queryKey: ["task", taskId],
     })
 }
 
