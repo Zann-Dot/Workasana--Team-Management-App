@@ -82,6 +82,17 @@ taskRouter.get("/tasks", filterQuery, async (req, res) => {
    }
 });
 
+taskRouter.get("/tasks/:taskId", async (req, res) => {
+   try {
+      const task = await Tasks.findById(req.params.taskId)
+      if (!task)
+         return res.status(404).json({ error: "Task details not found" })
+      res.json(task)
+   } catch (error) {
+      res.status(500).json({ error: error.message })
+   }
+})
+
 taskRouter.delete("/tasks", async (req, res) => {
    try {
       const { taskId } = req.body;
