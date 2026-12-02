@@ -10,6 +10,7 @@ import ForgetPassword from "./pages/auth/ForgetPassword"
 import Projects from "./pages/Projects"
 import ProjectView from "./pages/ProjectView"
 import ProjectReview from "./pages/ProjectReview"
+import TaskView from "./pages/TaskView"
 
 export function App() {
   return (
@@ -27,6 +28,7 @@ export function App() {
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:id" element={<ProjectView />} />
           <Route path="projects/:id/review" element={<ProjectReview />} />
+          <Route path="projects/task/:id" element={<TaskView />} />
         </Route>
       </Route>
 
