@@ -63,7 +63,7 @@ taskRouter.get("/tasks", filterQuery, async (req, res) => {
       let sort = { createdAt: -1 };
       if (ttc && (filters.status !== "completed" || !filters.status)) {
          if (!filters.status) filters.status = { $ne: "completed" };
-         sort = { ttc };
+         sort = { timeToComplete: ttc };
       }
 
       if (priority) {
