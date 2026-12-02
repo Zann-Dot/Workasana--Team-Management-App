@@ -84,7 +84,7 @@ taskRouter.get("/tasks", filterQuery, async (req, res) => {
 
 taskRouter.get("/tasks/:taskId", async (req, res) => {
    try {
-      const task = await Tasks.findById(req.params.taskId)
+      const task = await Tasks.findById(req.params.taskId).populate(["owners", "project", "team"])
       if (!task)
          return res.status(404).json({ error: "Task details not found" })
       res.json(task)
