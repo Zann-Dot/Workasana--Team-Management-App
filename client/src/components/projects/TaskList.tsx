@@ -36,6 +36,8 @@ import Pagination from "../Pagination"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { Link } from "react-router"
+import { useDebounce } from "@/hooks/useDebouncer"
+import { useState } from "react"
 
 const STATUS_CONFIG: Record<
    string,
@@ -81,7 +83,9 @@ export default function TaskList({
    param,
    setTaskModalOpen,
 }: TaskListProps) {
+   const [searchQuery, setSearchQuery] = useState("")
    const { filters, setFilters } = useFilterParams(taskQueries)
+   useDebounce(searchQuery)
    const { data, isError, isLoading, refetch, isPlaceholderData } = useGetTasks(
       param.toString()
    )
@@ -107,6 +111,7 @@ export default function TaskList({
                      placeholder="Search tasks..."
                      className="h-9 w-52 pl-8 text-xs"
                      name="search"
+                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                </div>
 

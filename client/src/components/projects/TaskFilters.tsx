@@ -44,24 +44,24 @@ const TAG_OPTIONS = ["Urgent", "Bug", "Feature", "Design", "Dev", "Backend"]
 const SORT_OPTIONS = [
    {
       option: "priority",
-      value: "desc",
+      value: "asc",
       label: "Priority — High to Low",
       dir: "down",
    },
    {
       option: "priority",
-      value: "asc",
+      value: "desc",
       label: "Priority — Low to High",
       dir: "up",
    },
    {
-      option: "timeToComplete",
+      option: "ttc",
       value: "asc",
       label: "Time to Complete — Shortest",
       dir: "up",
    },
    {
-      option: "timeToComplete",
+      option: "ttc",
       value: "desc",
       label: "Time to Complete — Farthest",
       dir: "down",
@@ -124,7 +124,7 @@ export default function TaskFilters({
          setFilters("priority", dir)
       } else {
          setFilters("priority", "all")
-         setFilters(option, dir)
+         setFilters("ttc", dir)
       }
    }
 
