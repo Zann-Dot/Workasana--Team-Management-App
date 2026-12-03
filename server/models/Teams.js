@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
+import { capitalizeEach } from "../utilis/capitalize";
 
 const teamSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        set: capitalizeEach
     },
     description: { type: String },
 }, { timestamps: true });

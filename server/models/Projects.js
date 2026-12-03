@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { capitalizeFirstLetter } from "../utilis/capitalize";
 
 const projectSchema = new mongoose.Schema(
     {
@@ -6,6 +7,7 @@ const projectSchema = new mongoose.Schema(
             type: String,
             required: true,
             unique: true,
+            set: capitalizeFirstLetter
         },
         teamId: {
             type: mongoose.Types.ObjectId,
@@ -28,7 +30,7 @@ const projectSchema = new mongoose.Schema(
             enum: ["low", "medium", "high"],
             default: "medium",
         },
-        description: { type: String },
+        description: { type: String, set: capitalizeFirstLetter },
         completedAt: { type: Date }
     },
     { timestamps: true },

@@ -1,8 +1,9 @@
 import { model, Schema } from "mongoose";
+import { capitalizeEach, capitalizeFirstLetter } from "../utilis/capitalize";
 
 const taskSchema = new Schema(
     {
-        name: { type: String, required: true },
+        name: { type: String, required: true, set: capitalizeFirstLetter },
         project: {
             type: Schema.Types.ObjectId,
             ref: "Project",
@@ -20,7 +21,7 @@ const taskSchema = new Schema(
                 required: true,
             },
         ],
-        tags: [{ type: String }],
+        tags: [{ type: String, set: capitalizeEach }],
         timeToComplete: { type: Number, required: true },
         status: {
             type: String,
