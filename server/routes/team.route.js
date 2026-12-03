@@ -50,4 +50,16 @@ teamRouter.get("/teams", async (req, res) => {
 
    }
 })
+
+teamRouter.get("/teams/:teamId", async (req, res) => {
+   try {
+      const team = await Teams.findById(req.params.teamId).lean()
+      if (!team)
+         return res.status(404).json({ error: "Cannot get team details" });
+      res.json(team)
+   } catch (error) {
+      res.status(500).json({ error: error.message })
+
+   }
+})
 export default teamRouter;
