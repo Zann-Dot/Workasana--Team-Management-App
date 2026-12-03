@@ -11,6 +11,8 @@ import Projects from "./pages/Projects"
 import ProjectView from "./pages/ProjectView"
 import ProjectReview from "./pages/ProjectReview"
 import TaskView from "./pages/TaskView"
+import Teams from "./pages/Teams"
+import TeamView from "./pages/TeamView"
 
 export function App() {
   return (
@@ -29,6 +31,8 @@ export function App() {
           <Route path="projects/:id" element={<ProjectView />} />
           <Route path="projects/:id/review" element={<ProjectReview />} />
           <Route path="projects/task/:id" element={<TaskView />} />
+          <Route path="teams" element={<Teams />} />
+          <Route path="teams/:id" element={<TeamView />} />
         </Route>
       </Route>
 
