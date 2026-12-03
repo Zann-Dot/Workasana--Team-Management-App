@@ -1,6 +1,10 @@
-import api from "./axiosClient";
-import type { Teams } from "@/hooks/useTeams";
+import api from "./axiosClient"
+import type { TeamPayload, Teams } from "@/hooks/useTeams"
 
 export const getTeams = async (): Promise<Teams[]> => api.get("/api/teams")
 
-export const getTeam = async (teamId: string): Promise<Teams> => api.get(`/api/teams/${teamId}`)
+export const getTeam = async (teamId?: string): Promise<Teams> =>
+    api.get(`/api/teams/${teamId}`)
+
+export const mutateTeam = async (payload: TeamPayload, teamId?: string) =>
+    api.post(`/api/teams${teamId ? `?teamId=${teamId}` : ""}`, payload)

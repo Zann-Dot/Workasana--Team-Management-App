@@ -34,7 +34,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetTasks } from "@/hooks/useTasks"
-import { useTeams } from "@/hooks/useTeams"
+import { useTeam, useTeams } from "@/hooks/useTeams"
 import { useGetUsersForTeam } from "@/hooks/useUser"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 
@@ -45,10 +45,10 @@ export default function TeamView() {
 
   const taskQueries: TaskQueriesType = {
     page: "1" as string,
+    tId: id as string | undefined,
     pId: undefined as string | undefined,
     status: undefined as string | undefined,
     priority: undefined as string | undefined,
-    tId: id as string | undefined,
     uId: undefined as string | undefined,
     tags: undefined as string | undefined,
     ttc: undefined as string | undefined,
@@ -57,17 +57,15 @@ export default function TeamView() {
   const { searchParams } = useFilterParams(taskQueries)
   const param = new URLSearchParams(searchParams)
 
+  const { data: members, isLoading: isMembersLoading } = useGetUsersForTeam(id)
+  const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
   const {
-    data: teams,
+    data: team,
     isLoading: isTeamLoading,
     isFetching,
     isError,
-  } = useTeams()
-  const { data: members, isLoading: isMembersLoading } =
-    useGetUsersForTeam(id)
-  const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
+  } = useTeam(id)
 
-  const team = teams?.find((t) => t._id === id)
   const memberCount = members?.length ?? 0
   const previewMembers = members?.slice(0, 5) ?? []
   const completedTask = data?.tasks?.filter(
@@ -122,17 +120,12 @@ export default function TeamView() {
             ) : (
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className="text-xs">
-                  {memberCount}{" "}
-                  {memberCount === 1 ? "Member" : "Members"}
+                  {memberCount} {memberCount === 1 ? "Member" : "Members"}
                 </Badge>
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
-                      <Button
-                        variant="ghost"
-                        className="p-0"
-                        size="icon-sm"
-                      >
+                      <Button variant="ghost" className="p-0" size="icon-sm">
                         <DotsThreeIcon className="size-full text-sidebar-ring" />
                       </Button>
                     }

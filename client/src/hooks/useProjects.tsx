@@ -55,6 +55,7 @@ export function useMutateProject() {
                 title: data.message,
                 id: "success",
                 timeout: 2500,
+                type: "success",
             })
         },
 
@@ -64,6 +65,7 @@ export function useMutateProject() {
                 title: error.message,
                 id: "error",
                 timeout: 2500,
+                type: "error",
             })
         },
     })
