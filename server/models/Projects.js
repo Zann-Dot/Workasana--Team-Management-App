@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { capitalizeFirstLetter } from "../utilis/capitalize";
+import { capitalizeFirstLetter } from "../utilis/capitalize.js";
 
 const projectSchema = new mongoose.Schema(
     {

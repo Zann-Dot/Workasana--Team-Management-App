@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { capitalizeEach } from "../utilis/capitalize";
+import { capitalizeEach } from "../utilis/capitalize.js";
 
 const teamSchema = new mongoose.Schema({
     name: {

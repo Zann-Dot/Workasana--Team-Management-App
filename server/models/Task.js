@@ -1,5 +1,5 @@
 import { model, Schema } from "mongoose";
-import { capitalizeEach, capitalizeFirstLetter } from "../utilis/capitalize";
+import { capitalizeEach, capitalizeFirstLetter } from "../utilis/capitalize.js";
 
 const taskSchema = new Schema(
     {

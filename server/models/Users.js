@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { capitalizeEach } from "../utilis/capitalize";
+import { capitalizeEach } from "../utilis/capitalize.js";
 
 const userSchema = new mongoose.Schema({
     name: { type: String, required: true, set: capitalizeEach },
