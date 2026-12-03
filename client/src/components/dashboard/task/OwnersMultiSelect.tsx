@@ -8,21 +8,21 @@ import {
 import { cn } from "cn"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { useGetUsersForTeam } from "@/hooks/useUser"
+import { useGetUsersForTeam, type Users } from "@/hooks/useUser"
 
 export interface OwnersMultiSelectProps {
    selected: string[]
-   teamId?: string
+   members?: Users[]
    onChange: (ids: string[]) => void
 }
 
 export default function OwnersMultiSelect({
    selected,
    onChange,
-   teamId,
+   members,
 }: OwnersMultiSelectProps) {
    const [openDropdown, setOpenDropdown] = useState(false)
-   const { data: members } = useGetUsersForTeam(teamId)
+
 
    const toggleMember = (id: string) => {
       if (selected.includes(id)) {

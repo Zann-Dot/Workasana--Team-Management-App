@@ -37,6 +37,7 @@ import { Toaster } from "../ui/toast"
 import { useProjects } from "@/hooks/useProjects"
 import { useTeams } from "@/hooks/useTeams"
 import { Spinner } from "../ui/spinner"
+import { useGetUsersForTeam } from "@/hooks/useUser"
 
 const PRIORITY_OPTIONS = [
    {
@@ -123,6 +124,7 @@ export default function NewTaskModal({
 
    const { mutate: mutateTask, isSuccess, isPending } = useMutateTask()
    const { data: teams } = useTeams()
+   const { data: members } = useGetUsersForTeam(teamId)
    const { data } = useProjects()
    const projects = data?.projects
 
@@ -325,7 +327,7 @@ export default function NewTaskModal({
                         </span>
                      </div>
                      <OwnersMultiSelect
-                        teamId={teamId}
+                        members={members}
                         selected={owners}
                         onChange={setOwners}
                      />
