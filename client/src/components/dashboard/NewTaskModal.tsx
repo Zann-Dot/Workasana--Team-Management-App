@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
    BuildingsIcon,
    CaretDownIcon,
@@ -27,10 +27,16 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import OwnersMultiSelect from "./task/OwnersMultiSelect"
 import TagsMultiSelect from "./task/TagsMultiSelect"
-import { useCreateTask, type TaskPayload } from "@/hooks/useTasks"
+import {
+   useMutateTask,
+   useTask,
+   type TaskPayload,
+   type Tasks,
+} from "@/hooks/useTasks"
 import { Toaster } from "../ui/toast"
 import { useProjects } from "@/hooks/useProjects"
 import { useTeams } from "@/hooks/useTeams"
+import { Spinner } from "../ui/spinner"
 
 const PRIORITY_OPTIONS = [
    {
@@ -83,10 +89,29 @@ const STATUS_OPTIONS = [
 interface NewTaskModalProps {
    open: boolean
    onOpenChange: (open: boolean) => void
+   taskId?: string
+   task?: Tasks
 }
 
+function extractId(field: unknown): string | undefined {
+   if (!field) return undefined
+   if (typeof field === "string") return field
+   if (typeof field === "object" && "_id" in field) {
+      return String((field as { _id: string })._id)
+   }
+   return undefined
+}
 
-export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) {
+export default function NewTaskModal({
+   open,
+   onOpenChange,
+   taskId,
+   task,
+}: NewTaskModalProps) {
+   const isEditMode = Boolean(taskId || task?._id)
+   const { data: fetchedTask } = useTask(!task && open ? taskId : "")
+   const taskData = task ?? fetchedTask
+
    const [taskName, setTaskName] = useState("")
    const [projectId, setProjectId] = useState<string | undefined>(undefined)
    const [teamId, setTeamId] = useState<string | undefined>(undefined)
@@ -94,27 +119,50 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
    const [priority, setPriority] = useState("medium")
    const [status, setStatus] = useState("todo")
    const [timeToComplete, setTimeToComplete] = useState<number | string>(3)
-   const [selectedTags, setSelectedTags] = useState<string[]>(["Feature", "Dev"])
+   const [selectedTags, setSelectedTags] = useState<string[]>([])
 
-   const { mutate: createTask, isSuccess } = useCreateTask();
+   const { mutate: mutateTask, isSuccess, isPending } = useMutateTask()
    const { data: teams } = useTeams()
-   const { data } = useProjects();
-   const projects = data?.projects;
-
-   const handleClose = () => {
-      onOpenChange(false)
-      reset()
-   }
+   const { data } = useProjects()
+   const projects = data?.projects
 
    function reset() {
-      setTaskName("");
+      setTaskName("")
       setProjectId(undefined)
       setTeamId(undefined)
       setOwners([])
       setPriority("medium")
       setStatus("todo")
       setTimeToComplete(3)
-      setSelectedTags(["Feature", "Dev"])
+      setSelectedTags([])
+   }
+
+   useEffect(() => {
+      if (!open) return
+
+      if (isEditMode && taskData) {
+         setTaskName(taskData.name ?? "")
+         setProjectId(extractId(taskData.project))
+         setTeamId(extractId(taskData.team))
+         setOwners(
+            Array.isArray(taskData.owners)
+               ? taskData.owners
+                  .map((owner) => extractId(owner))
+                  .filter((id): id is string => Boolean(id))
+               : []
+         )
+         setPriority(taskData.priority ?? "medium")
+         setStatus(taskData.status ?? "todo")
+         setTimeToComplete(taskData.timeToComplete ?? 3)
+         setSelectedTags(taskData.tags ?? [])
+      } else if (!isEditMode) {
+         reset()
+      }
+   }, [open, isEditMode, taskData])
+
+   const handleClose = () => {
+      onOpenChange(false)
+      reset()
    }
 
    function handleTaskSubmit() {
@@ -126,19 +174,22 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
          priority,
          status,
          timeToComplete,
-         tags: selectedTags
+         tags: selectedTags,
       }
 
-      createTask(taskPayload, {
-         onSuccess: () => onOpenChange(false),
-         onSettled: () => reset()
-      })
+      mutateTask(
+         { payload: taskPayload, taskId: taskId ?? task?._id },
+         {
+            onSuccess: () => onOpenChange(false),
+            onSettled: () => reset(),
+         }
+      )
    }
 
    return (
       <Dialog open={open} onOpenChange={onOpenChange}>
          <DialogContent
-            className="max-h-[92vh] overflow-y-auto scrollbar-none sm:max-w-xl"
+            className="max-h-[92vh] scrollbar-none overflow-y-auto sm:max-w-xl"
             showCloseButton={false}
          >
             {!isSuccess && <Toaster />}
@@ -153,10 +204,14 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                      </div>
                      <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
-                           <DialogTitle>Create New Task</DialogTitle>
+                           <DialogTitle>
+                              {isEditMode ? "Update Task" : "Create New Task"}
+                           </DialogTitle>
                         </div>
                         <DialogDescription>
-                           Set task details, assign team members, and track completion timelines.
+                           {isEditMode
+                              ? "Modify task details, assignees, and completion timelines."
+                              : "Set task details, assign team members, and track completion timelines."}
                         </DialogDescription>
                      </div>
                   </div>
@@ -165,7 +220,6 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                <div className="-mx-6 h-px bg-border" />
 
                <FieldGroup className="gap-5">
-
                   <Field className="gap-1.5">
                      <FieldLabel htmlFor="task-name">Task Name</FieldLabel>
                      <div className="relative">
@@ -199,12 +253,14 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                               required
                               onChange={(e) => setProjectId(e.target.value)}
                               className={cn(
-                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pl-8 pr-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
+                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pr-8 pl-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
                                  "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                                  "text-foreground dark:bg-input/30"
                               )}
                            >
-                              <option value="" hidden>Select project</option>
+                              <option value="" hidden>
+                                 Select project
+                              </option>
                               {projects?.map((proj) => (
                                  <option
                                     key={proj._id}
@@ -235,12 +291,14 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                               required
                               onChange={(e) => setTeamId(e.target.value)}
                               className={cn(
-                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pl-8 pr-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
+                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pr-8 pl-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
                                  "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                                  "text-foreground dark:bg-input/30"
                               )}
                            >
-                              <option value="" hidden>Select team</option>
+                              <option value="" hidden>
+                                 Select team
+                              </option>
                               {teams?.map((team) => (
                                  <option
                                     key={team._id}
@@ -266,9 +324,12 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                            {owners.length} assigned
                         </span>
                      </div>
-                     <OwnersMultiSelect teamId={teamId} selected={owners} onChange={setOwners} />
+                     <OwnersMultiSelect
+                        teamId={teamId}
+                        selected={owners}
+                        onChange={setOwners}
+                     />
                   </Field>
-
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                      <Field className="gap-1.5">
@@ -284,7 +345,7 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                               required
                               onChange={(e) => setPriority(e.target.value)}
                               className={cn(
-                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pl-8 pr-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
+                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pr-8 pl-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
                                  "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                                  "text-foreground dark:bg-input/30"
                               )}
@@ -319,7 +380,7 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                               required
                               onChange={(e) => setStatus(e.target.value)}
                               className={cn(
-                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pl-8 pr-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
+                                 "h-9 w-full appearance-none rounded-md border border-input bg-transparent pr-8 pl-8 text-sm shadow-xs transition-[color,box-shadow] outline-none",
                                  "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                                  "text-foreground dark:bg-input/30"
                               )}
@@ -343,7 +404,9 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                   </div>
 
                   <Field className="gap-1.5">
-                     <FieldLabel htmlFor="task-time">Time to Complete (days)</FieldLabel>
+                     <FieldLabel htmlFor="task-time">
+                        Time to Complete (days)
+                     </FieldLabel>
                      <div className="relative">
                         <ClockCountdownIcon
                            weight="duotone"
@@ -358,7 +421,7 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                            value={timeToComplete ?? ""}
                            onChange={(e) => setTimeToComplete(Number(e.target.value))}
                            placeholder="3"
-                           className="pl-8 pr-16"
+                           className="pr-16 pl-8"
                         />
                         <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-medium text-muted-foreground">
                            days
@@ -390,11 +453,18 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
                   <Button
                      size="sm"
                      type="button"
+                     disabled={isPending}
                      onClick={handleTaskSubmit}
                      className="gap-1.5"
                   >
-                     <CheckIcon weight="bold" className="size-4" />
-                     Create Task
+                     {isPending ? (
+                        <Spinner />
+                     ) : (
+                        <>
+                           <CheckIcon weight="bold" className="size-4" />
+                           {isEditMode ? "Update Task" : "Create Task"}
+                        </>
+                     )}
                   </Button>
                </DialogFooter>
             </div>
@@ -402,4 +472,3 @@ export default function NewTaskModal({ open, onOpenChange }: NewTaskModalProps) 
       </Dialog>
    )
 }
-

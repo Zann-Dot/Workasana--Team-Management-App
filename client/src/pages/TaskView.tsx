@@ -148,7 +148,7 @@ export default function TaskView() {
             size="sm"
             nativeButton={false}
             className="gap-1.5 text-xs"
-            render={<Link to={`/projects/${task?.project}`} />}
+            render={<Link to={`/projects/${task?.project._id}`} />}
           >
             <ArrowLeftIcon weight="bold" className="size-3.5" />
             <span className="hidden sm:inline">Back</span>
@@ -472,7 +472,12 @@ export default function TaskView() {
         )}
       </div>
 
-      <NewTaskModal open={isEditOpen} onOpenChange={setIsEditOpen} />
+      <NewTaskModal
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        taskId={id}
+        task={task}
+      />
     </div>
   )
 }

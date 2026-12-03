@@ -399,7 +399,7 @@ export default function NewProjectModal({
                      Cancel
                   </Button>
                   <Button disabled={isPending} size="sm" type="submit">
-                     {isPending ? (<Spinner />) : `${isUpdate ? "Update" : "Create"} Project`}
+                     {isPending ? (<Spinner />) : `${isUpdate ? "Update Project" : "Create Project"} `}
                   </Button>
                </DialogFooter>
             </form>
