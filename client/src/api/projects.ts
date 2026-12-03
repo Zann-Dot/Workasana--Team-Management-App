@@ -2,7 +2,7 @@ import type { ProjectPayload, ProjectResponse, Projects } from "@/hooks/useProje
 import api from "./axiosClient"
 
 export const postProject = async (payload: ProjectPayload, projectId?: string) =>
-    api.post(`/api/projects${projectId ? "?projectId=" : ""}${projectId}`, payload)
+    api.post(`/api/projects${projectId ? `?projectId=${projectId}` : ""}`, payload)
 
 export const fetchProjects = async (queryParams: string): Promise<ProjectResponse> =>
     api.get(`/api/projects?limit=7${queryParams ? "&" : ""}${queryParams}`)
