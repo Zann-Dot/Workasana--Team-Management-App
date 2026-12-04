@@ -42,7 +42,7 @@ projectRouter.post("/projects", validatePayload, async (req, res) => {
 projectRouter.get("/projects", async (req, res) => {
     try {
         const query = {};
-        const { status, priority, sortByDueDate, search, view } = req.query;
+        const { status, priority, tId, sortByDueDate, search, view } = req.query;
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit);
         let sort = { createdAt: -1 };
@@ -53,6 +53,7 @@ projectRouter.get("/projects", async (req, res) => {
             query.name = searchRegex;
         }
 
+        if (tId) query.teamId = tId.trim()
         if (view) query.status = { $ne: "completed" };
         if (status) query.status = status.trim().toLowerCase();
         if (priority) query.priority = priority.trim().toLowerCase();
