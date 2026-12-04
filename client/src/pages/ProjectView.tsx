@@ -14,8 +14,8 @@ import { cn } from "cn"
 import { Link, useNavigate, useParams } from "react-router"
 
 import NewProjectModal from "@/components/dashboard/NewProjectModal"
-import TaskFilters from "@/components/projects/TaskFilters"
-import TaskList from "@/components/projects/TaskList"
+import TaskFilters from "@/components/TaskFilters"
+import TaskList from "@/components/TaskList"
 import { Badge } from "@/components/ui/badge"
 import {
    Dialog,
@@ -255,7 +255,7 @@ export default function ProjectView() {
          )}
 
          <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
-            <TaskFilters taskQueries={taskQueries} />
+            <TaskFilters taskQueries={taskQueries} view="PROJECTS" />
 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                <TaskList

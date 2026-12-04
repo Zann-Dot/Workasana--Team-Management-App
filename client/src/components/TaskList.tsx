@@ -32,7 +32,7 @@ import {
 import { useGetTasks, type TaskResponse, type Tasks } from "@/hooks/useTasks"
 import { format } from "date-fns"
 import type { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
-import Pagination from "../Pagination"
+import Pagination from "./Pagination"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { Link } from "react-router"

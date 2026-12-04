@@ -11,8 +11,8 @@ import {
 import { Link, useParams } from "react-router"
 
 import NewTaskModal from "@/components/dashboard/NewTaskModal"
-import TaskFilters from "@/components/projects/TaskFilters"
-import TaskList from "@/components/projects/TaskList"
+import TaskFilters from "@/components/TaskFilters"
+import TaskList from "@/components/TaskList"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -216,7 +216,7 @@ export default function TeamView() {
       )}
 
       <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
-        <TaskFilters taskQueries={taskQueries} />
+        <TaskFilters taskQueries={taskQueries} view="TEAMS" />
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <TaskList

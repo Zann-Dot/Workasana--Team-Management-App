@@ -27,9 +27,10 @@ import {
 import { Separator } from "@/components/ui/separator"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { useFilterParams } from "@/hooks/useFilterParams"
-import { useGetUsersForProject } from "@/hooks/useUser"
+import { useGetUsersForProject, useGetUsersForTeam } from "@/hooks/useUser"
 import { useTeams } from "@/hooks/useTeams"
-import { Badge } from "../ui/badge"
+import { Badge } from "./ui/badge"
+import { useProjects } from "@/hooks/useProjects"
 
 const STATUS_FILTERS = [
    { value: "all", label: "All Statuses" },
@@ -77,14 +78,22 @@ const STATUS_DOT: Record<string, string> = {
 
 export default function TaskFilters({
    taskQueries,
+   view
 }: {
-   taskQueries: TaskQueriesType
+   taskQueries: TaskQueriesType,
+   view: "PROJECTS" | "TEAMS"
 }) {
    const { setFilters, resetFilter, filters } = useFilterParams(taskQueries)
-   const { data: OWNER_FILTERS } = useGetUsersForProject(filters.pId)
+   const { data: PROJECT_MEMBERS } = useGetUsersForProject(filters.pId)
+   const { data: TEAM_MEMBERS } = useGetUsersForTeam(filters.tId)
    const { data: teams } = useTeams()
+   const { data: projectsResponse } = useProjects(`tId=${filters.tId}`)
+
+   const OWNER_FILTERS = PROJECT_MEMBERS || TEAM_MEMBERS
+
    const activeStatus = filters.status || "all"
    const activeTeam = filters.tId || "all"
+   const activeProject = filters.pId || "all"
    const activeOwner = filters.uId || "all"
    const activeTags = filters.tags || "all"
    const activeSort = filters.priority
@@ -100,6 +109,11 @@ export default function TaskFilters({
       activeTeam === "all"
          ? "All Teams"
          : (teams?.find((t) => t._id === activeTeam)?.name ?? "All Teams")
+
+   const selectedProjectLabel =
+      activeProject === "all"
+         ? "All Projects"
+         : (projectsResponse?.projects?.find((p) => p._id === activeProject)?.name ?? "All Projects")
 
    const selectedOwnerLabel =
       activeOwner === "all"
@@ -176,31 +190,61 @@ export default function TaskFilters({
                </Select>
             </FilterSection>
 
-            <FilterSection label="Team">
-               <Select
-                  value={activeTeam}
-                  onValueChange={(val) => setFilters("tId", val ?? "all")}
-               >
-                  <SelectTrigger size="sm" className="w-full text-xs">
-                     <SelectValue>{selectedTeamLabel}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                     <SelectItem value="all" className="text-xs">
-                        <CircleDashedIcon
-                           weight="bold"
-                           className="size-3.5 text-muted-foreground"
-                        />
-                        All Teams
-                     </SelectItem>
-                     {teams?.map((tf) => (
-                        <SelectItem key={tf._id} value={tf._id} className="text-xs">
-                           <span className="size-1.5 rounded-full bg-primary/60" />
-                           {tf.name}
+            {view === "TEAMS" && (
+               <FilterSection label="Projects">
+                  <Select
+                     value={activeProject}
+                     onValueChange={(val) => setFilters("pId", val ?? "all")}
+                  >
+                     <SelectTrigger size="sm" className="w-full text-xs">
+                        <SelectValue>{selectedProjectLabel}</SelectValue>
+                     </SelectTrigger>
+                     <SelectContent>
+                        <SelectItem value="all" className="text-xs">
+                           <CircleDashedIcon
+                              weight="bold"
+                              className="size-3.5 text-muted-foreground"
+                           />
+                           All Projects
                         </SelectItem>
-                     ))}
-                  </SelectContent>
-               </Select>
-            </FilterSection>
+                        {projectsResponse?.projects?.map((pf) => (
+                           <SelectItem key={pf._id} value={pf._id} className="text-xs">
+                              <span className="size-1.5 rounded-full bg-primary/60" />
+                              {pf.name}
+                           </SelectItem>
+                        ))}
+                     </SelectContent>
+                  </Select>
+               </FilterSection>
+            )}
+
+            {view === "PROJECTS" && (
+               <FilterSection label="Team">
+                  <Select
+                     value={activeTeam}
+                     onValueChange={(val) => setFilters("tId", val ?? "all")}
+                  >
+                     <SelectTrigger size="sm" className="w-full text-xs">
+                        <SelectValue>{selectedTeamLabel}</SelectValue>
+                     </SelectTrigger>
+                     <SelectContent>
+                        <SelectItem value="all" className="text-xs">
+                           <CircleDashedIcon
+                              weight="bold"
+                              className="size-3.5 text-muted-foreground"
+                           />
+                           All Teams
+                        </SelectItem>
+                        {teams?.map((tf) => (
+                           <SelectItem key={tf._id} value={tf._id} className="text-xs">
+                              <span className="size-1.5 rounded-full bg-primary/60" />
+                              {tf.name}
+                           </SelectItem>
+                        ))}
+                     </SelectContent>
+                  </Select>
+               </FilterSection>
+            )}
 
             <FilterSection label="Owner">
                <Select
