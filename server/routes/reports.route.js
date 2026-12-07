@@ -1,11 +1,16 @@
 import express from "express";
 import {
+   eachDayOfInterval,
+   endOfDay,
    endOfMonth,
    endOfToday,
    endOfWeek,
+   format,
+   startOfDay,
    startOfMonth,
    startOfToday,
    startOfWeek,
+   subWeeks,
 } from "date-fns";
 import Tasks from "../models/Task.js";
 import Projects from "../models/Projects.js";
@@ -241,4 +246,60 @@ reportRouter.get("/reports/overdues", async (req, res) => {
       res.status(500).json({ error: error.message });
    }
 });
+
+
+reportRouter.get("/reports/last-week", async (req, res) => {
+   const lastWeek = subWeeks(new Date(), 1);
+   const start = startOfDay(lastWeek);
+   const end = endOfDay(new Date());
+
+   try {
+      const report = await Tasks.aggregate([
+         {
+            $match: {
+               status: "completed",
+               completedAt: {
+                  $gte: start,
+                  $lte: end,
+               },
+            },
+         },
+         {
+            $group: {
+               _id: {
+                  $dateToString: {
+                     format: "%Y-%m-%d",
+                     date: "$completedAt",
+                  },
+               },
+               count: { $sum: 1 },
+            },
+         },
+         {
+            $sort: { _id: 1 },
+         },
+         {
+            $project: {
+               _id: 0,
+               date: "$_id",
+               count: 1,
+            },
+         },
+      ]);
+
+      const countByDate = new Map(report.map((item) => [item.date, item.count]));
+      const fullReport = eachDayOfInterval({ start, end }).map((day) => {
+         const date = format(day, "yyyy-MM-dd");
+         return {
+            date,
+            count: countByDate.get(date) ?? 0,
+         };
+      });
+
+      res.json(fullReport);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
 export default reportRouter;
