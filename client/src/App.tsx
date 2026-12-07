@@ -30,7 +30,7 @@ export function App() {
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:id" element={<ProjectView />} />
           <Route path="projects/:id/review" element={<ProjectReview />} />
-          <Route path="projects/task/:id" element={<TaskView />} />
+          <Route path="tasks/:id" element={<TaskView />} />
           <Route path="teams" element={<Teams />} />
           <Route path="teams/:id" element={<TeamView />} />
         </Route>

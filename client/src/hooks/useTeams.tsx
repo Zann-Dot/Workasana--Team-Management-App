@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 export interface Teams {
     _id: string
     name: string
+    description?: string
 }
 
 export interface TeamPayload {
@@ -39,7 +40,7 @@ export function useMutateTeam() {
 
         onSuccess: (data: any, { payload, teamId }) => {
             if (teamId) queryClient.invalidateQueries({ queryKey: ["team", teamId] })
-            queryClient.invalidateQueries({ queryKey: ["teams"] });
+            queryClient.invalidateQueries({ queryKey: ["teams"] })
             toast.add({
                 title: data?.message,
                 id: "success",
@@ -57,6 +58,6 @@ export function useMutateTeam() {
                 priority: "high",
                 type: "error",
             })
-        }
+        },
     })
 }

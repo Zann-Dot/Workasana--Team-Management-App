@@ -34,14 +34,17 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetTasks } from "@/hooks/useTasks"
-import { useTeam, useTeams } from "@/hooks/useTeams"
-import { useGetUsersForTeam } from "@/hooks/useUser"
+import { useTeam } from "@/hooks/useTeams"
+import { useGetUsersForTeam, type Users } from "@/hooks/useUser"
 import type { TaskQueriesType } from "@/pages/ProjectView"
+import TeamModal from "@/components/TeamModal"
 
 export default function TeamView() {
   const { id } = useParams()
   const [taskModalOpen, setTaskModalOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [isTeamOpen, setIsTeamOpen] = useState(false)
+  const [isMembersOpen, setIsMembersOpen] = useState(false)
 
   const taskQueries: TaskQueriesType = {
     page: "1" as string,
@@ -131,22 +134,22 @@ export default function TeamView() {
                     }
                   />
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setIsMembersOpen(true)}>
                       <UsersIcon weight="duotone" className="size-4" />
                       View Members
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setIsTeamOpen(true)}>
                       <PencilSimpleIcon weight="duotone" />
                       Update
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
+                    {/* <DropdownMenuSeparator />
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setIsDeleteOpen(true)}
                     >
                       <TrashIcon weight="duotone" />
                       Delete
-                    </DropdownMenuItem>
+                    </DropdownMenuItem> */}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -229,6 +232,19 @@ export default function TeamView() {
 
       <NewTaskModal onOpenChange={setTaskModalOpen} open={taskModalOpen} />
 
+      <TeamModal
+        open={isTeamOpen}
+        onOpenChange={setIsTeamOpen}
+        team={team}
+        isUpdate={true}
+      />
+
+      <TeamMembersDisplay
+        open={isMembersOpen}
+        onOpenChange={setIsMembersOpen}
+        members={members}
+      />
+
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -263,5 +279,44 @@ export default function TeamView() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+interface TeamMembersDisplayProps {
+  open: boolean
+  members?: Users[]
+  onOpenChange: (open: boolean) => void
+}
+
+function TeamMembersDisplay({
+  open,
+  onOpenChange,
+  members,
+}: TeamMembersDisplayProps) {
+  function formatName(name: string) {
+    return name.replace(/\b\w/g, (char) => char.toUpperCase())
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="max-h-[90vh] scrollbar-none overflow-y-auto sm:max-w-lg"
+        showCloseButton
+      >
+        <DialogHeader>Members</DialogHeader>
+        <div className="flex flex-wrap gap-1.5">
+          {members?.map((m) => {
+            const member = formatName(m.name)
+            return (
+              <div
+                key={m._id}
+                className="w-fit rounded-sm border border-border px-3 py-1 text-center"
+              >
+                {member}
+              </div>
+            )
+          })}
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }

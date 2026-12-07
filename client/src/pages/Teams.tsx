@@ -20,83 +20,94 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTeams, type Teams as TeamType } from "@/hooks/useTeams"
 import { useGetUsersForTeam } from "@/hooks/useUser"
+import { useState } from "react"
+import TeamModal from "@/components/TeamModal"
 
 export default function Teams() {
+   const [open, setOpen] = useState(false)
    const { data: teams, isLoading, isError } = useTeams()
 
    return (
-      <div className="flex min-h-[calc(100vh-4rem-81px)] flex-1 flex-col  overflow-auto">
-         <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-5 backdrop-blur">
-            <div className="flex items-center gap-2">
-               <BuildingsIcon
-                  weight="duotone"
-                  className="size-4 text-primary dark:text-blue-400"
-               />
-               <h1 className="text-sm font-semibold text-foreground">Teams</h1>
-               {!isLoading && !isError && teams && (
-                  <Badge variant="secondary" className="text-[10px]">
-                     {teams.length}
-                  </Badge>
-               )}
+      <>
+         <TeamModal open={open} onOpenChange={setOpen} />
+         <div className="flex min-h-[calc(100vh-4rem-81px)] flex-1 flex-col overflow-auto">
+            <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-5 backdrop-blur">
+               <div className="flex items-center gap-2">
+                  <BuildingsIcon
+                     weight="duotone"
+                     className="size-4 text-primary dark:text-blue-400"
+                  />
+                  <h1 className="text-sm font-semibold text-foreground">Teams</h1>
+                  {!isLoading && !isError && teams && (
+                     <Badge variant="secondary" className="text-[10px]">
+                        {teams.length}
+                     </Badge>
+                  )}
+               </div>
+
+               <Button
+                  onClick={() => setOpen(true)}
+                  size="sm"
+                  type="button"
+                  className="gap-1.5 text-xs"
+               >
+                  <PlusIcon weight="bold" className="size-3.5" />
+                  Create New Team
+               </Button>
             </div>
 
-            <Button size="sm" type="button" className="gap-1.5 text-xs">
-               <PlusIcon weight="bold" className="size-3.5" />
-               Create New Team
-            </Button>
-         </div>
-
-         <div className="mx-auto flex w-full flex-1 flex-col gap-5 p-5">
-            {isLoading ? (
-               <TeamsSkeleton />
-            ) : isError ? (
-               <Card>
-                  <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
-                     <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
-                        <WarningIcon
+            <div className="mx-auto flex w-full flex-1 flex-col gap-5 p-5">
+               {isLoading ? (
+                  <TeamsSkeleton />
+               ) : isError ? (
+                  <Card>
+                     <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+                        <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
+                           <WarningIcon
+                              weight="duotone"
+                              className="size-6 text-destructive"
+                           />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                           <p className="text-sm font-medium text-foreground">
+                              Unable to load teams
+                           </p>
+                           <p className="max-w-xs text-xs text-muted-foreground">
+                              Something went wrong while fetching teams. Please try again
+                              later.
+                           </p>
+                        </div>
+                     </CardContent>
+                  </Card>
+               ) : !teams || teams.length === 0 ? (
+                  <Card>
+                     <CardContent className="flex flex-col items-center gap-3 py-20 text-center text-muted-foreground">
+                        <BuildingsIcon
                            weight="duotone"
-                           className="size-6 text-destructive"
+                           className="size-12 text-primary/25"
                         />
-                     </div>
-                     <div className="flex flex-col gap-1">
                         <p className="text-sm font-medium text-foreground">
-                           Unable to load teams
+                           No teams yet
                         </p>
-                        <p className="max-w-xs text-xs text-muted-foreground">
-                           Something went wrong while fetching teams. Please try
-                           again later.
+                        <p className="max-w-xs text-xs">
+                           Create your first team using the{" "}
+                           <span className="font-medium text-foreground">
+                              Create New Team
+                           </span>{" "}
+                           button above.
                         </p>
-                     </div>
-                  </CardContent>
-               </Card>
-            ) : !teams || teams.length === 0 ? (
-               <Card>
-                  <CardContent className="flex flex-col items-center gap-3 py-20 text-center text-muted-foreground">
-                     <BuildingsIcon
-                        weight="duotone"
-                        className="size-12 text-primary/25"
-                     />
-                     <p className="text-sm font-medium text-foreground">
-                        No teams yet
-                     </p>
-                     <p className="max-w-xs text-xs">
-                        Create your first team using the{" "}
-                        <span className="font-medium text-foreground">
-                           Create New Team
-                        </span>{" "}
-                        button above.
-                     </p>
-                  </CardContent>
-               </Card>
-            ) : (
-               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {teams.map((team) => (
-                     <TeamCard key={team._id} team={team} />
-                  ))}
-               </div>
-            )}
+                     </CardContent>
+                  </Card>
+               ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                     {teams.map((team) => (
+                        <TeamCard key={team._id} team={team} />
+                     ))}
+                  </div>
+               )}
+            </div>
          </div>
-      </div>
+      </>
    )
 }
 

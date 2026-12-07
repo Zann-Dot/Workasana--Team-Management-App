@@ -266,7 +266,7 @@ function TaskRow({ task }: { task: Tasks }) {
                variant="secondary"
                nativeButton={false}
                className="bg-primary/5 text-primary hover:bg-primary/10 dark:text-blue-600"
-               render={<Link to={`/projects/task/${task._id}`} />}
+               render={<Link to={`/tasks/${task._id}`} />}
             >
                View
                <ArrowRightIcon />
