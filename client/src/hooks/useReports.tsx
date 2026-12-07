@@ -42,6 +42,6 @@ export function useUpcomingDeadlines() {
 export function useOverdues() {
     return useQuery({
         queryFn: getOverdues,
-        queryKey: ["overdues"]
+        queryKey: ["overdues", "tasks"]
     })
 }
