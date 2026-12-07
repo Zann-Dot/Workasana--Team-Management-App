@@ -11,6 +11,7 @@ export default function Projects() {
 
   const projectFilters = {
     page: "1",
+    limit: "7",
     status: "all" as string | undefined,
     priority: "all" as string | undefined,
     sortByDueDate: "asc" as string | undefined,

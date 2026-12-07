@@ -19,7 +19,7 @@ import {
 } from "@phosphor-icons/react"
 import { cn } from "cn"
 import { format } from "date-fns"
-import { Link, useParams } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 
 import NewTaskModal from "@/components/dashboard/NewTaskModal"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -103,6 +103,7 @@ function formatDate(date?: Date | string): string {
 
 export default function TaskView() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [isEditOpen, setIsEditOpen] = useState(false)
   const { data: task, isLoading, isError } = useTask(id)
 
@@ -146,9 +147,8 @@ export default function TaskView() {
           <Button
             variant="outline"
             size="sm"
-            nativeButton={false}
+            onClick={() => navigate(-1)}
             className="gap-1.5 text-xs"
-            render={<Link to={`/projects/${task?.project._id}`} />}
           >
             <ArrowLeftIcon weight="bold" className="size-3.5" />
             <span className="hidden sm:inline">Back</span>

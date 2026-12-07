@@ -48,6 +48,7 @@ export default function TeamView() {
 
   const taskQueries: TaskQueriesType = {
     page: "1" as string,
+    limit: "7",
     tId: id as string | undefined,
     pId: undefined as string | undefined,
     status: undefined as string | undefined,

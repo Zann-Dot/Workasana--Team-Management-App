@@ -63,6 +63,7 @@ const PRIORITY_CONFIG: Record<string, { label: string; dotClass: string }> = {
 
 export type TaskQueriesType = {
    page: string
+   limit: string
    pId: string | undefined
    status: string | undefined
    priority: string | undefined
@@ -80,6 +81,7 @@ export default function ProjectView() {
 
    const taskQueries: TaskQueriesType = {
       page: "1" as string,
+      limit: "7",
       pId: id as string | undefined,
       status: undefined as string | undefined,
       priority: undefined as string | undefined,
