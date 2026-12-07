@@ -14,6 +14,8 @@ import {
 } from "date-fns";
 import Tasks from "../models/Task.js";
 import Projects from "../models/Projects.js";
+import Teams from "../models/Teams.js";
+import Users from "../models/Users.js";
 const reportRouter = express.Router();
 
 reportRouter.get("/reports/dashboard", async (req, res) => {
@@ -297,6 +299,164 @@ reportRouter.get("/reports/last-week", async (req, res) => {
       });
 
       res.json(fullReport);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
+
+
+reportRouter.get("/reports/pending", async (req, res) => {
+   try {
+      const [report] = await Tasks.aggregate([
+         {
+            $match: {
+               status: { $ne: "completed" },
+            },
+         },
+         {
+            $group: {
+               _id: null,
+               totalDaysPending: { $sum: "$timeToComplete" },
+               pendingTasksCount: { $sum: 1 },
+            },
+         },
+         {
+            $project: {
+               _id: 0,
+               totalDaysPending: 1,
+               pendingTasksCount: 1,
+            },
+         },
+      ]);
+
+      res.json(report ?? { totalDaysPending: 0, pendingTasksCount: 0 });
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
+
+
+reportRouter.get("/reports/closed-by-team", async (req, res) => {
+   try {
+      const report = await Teams.aggregate([
+         {
+            $lookup: {
+               from: "tasks",
+               let: { teamId: "$_id" },
+               pipeline: [
+                  {
+                     $match: {
+                        $expr: {
+                           $and: [
+                              { $eq: ["$team", "$$teamId"] },
+                              { $eq: ["$status", "completed"] },
+                           ],
+                        },
+                     },
+                  },
+               ],
+               as: "completedTasks",
+            },
+         },
+         {
+            $project: {
+               _id: 0,
+               teamId: "$_id",
+               team: "$name",
+               tasksClosed: { $size: "$completedTasks" },
+            },
+         },
+         {
+            $sort: { tasksClosed: -1, team: 1 },
+         },
+      ]);
+
+      res.json(report);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
+reportRouter.get("/reports/closed-by-owner", async (req, res) => {
+   try {
+      const report = await Users.aggregate([
+         {
+            $lookup: {
+               from: "tasks",
+               let: { userId: "$_id" },
+               pipeline: [
+                  {
+                     $match: {
+                        $expr: {
+                           $and: [
+                              { $in: ["$$userId", { $ifNull: ["$owners", []] }] },
+                              { $eq: ["$status", "completed"] },
+                           ],
+                        },
+                     },
+                  },
+               ],
+               as: "completedTasks",
+            },
+         },
+         {
+            $project: {
+               _id: 0,
+               ownerId: "$_id",
+               name: "$name",
+               email: "$email",
+               tasksClosed: { $size: "$completedTasks" },
+            },
+         },
+         {
+            $sort: { tasksClosed: -1, name: 1 },
+         },
+      ]);
+
+      res.json(report);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
+reportRouter.get("/reports/closed-by-project", async (req, res) => {
+   try {
+      const report = await Projects.aggregate([
+         {
+            $lookup: {
+               from: "tasks",
+               let: { projectId: "$_id" },
+               pipeline: [
+                  {
+                     $match: {
+                        $expr: {
+                           $and: [
+                              { $eq: ["$project", "$$projectId"] },
+                              { $eq: ["$status", "completed"] },
+                           ],
+                        },
+                     },
+                  },
+               ],
+               as: "completedTasks",
+            },
+         },
+         {
+            $project: {
+               _id: 0,
+               projectId: "$_id",
+               project: "$name",
+               tasksClosed: { $size: "$completedTasks" },
+            },
+         },
+         {
+            $sort: { tasksClosed: -1, project: 1 },
+         },
+      ]);
+
+      res.json(report);
    } catch (error) {
       res.status(500).json({ error: error.message });
    }
