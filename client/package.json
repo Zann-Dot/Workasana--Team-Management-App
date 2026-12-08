@@ -25,6 +25,7 @@
     "date-fns": "^4.4.0",
     "js-cookie": "^3.0.8",
     "react": "^19.3.0",
+    "react-chartjs-2": "^6.0.0",
     "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.0",
     "react-redux": "^9.3.1",
