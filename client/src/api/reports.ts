@@ -31,17 +31,17 @@ export const getTasksClosedByTeams = async (): Promise<{
     teamId: string
     team: string
     tasksClosed: string
-}> => api.get("/api/reports/closed-by-team")
+}[]> => api.get("/api/reports/closed-by-team")
 
 export const getTasksClosedByProjects = async (): Promise<{
     projectId: string
     project: string
     tasksClosed: string
-}> => api.get("/api/reports/closed-by-project")
+}[]> => api.get("/api/reports/closed-by-project")
 
 export const getTasksClosedByUsers = async (): Promise<{
     ownerId: string
     name: string
     email: string
     tasksClosed: string
-}> => api.get("/api/reports/closed-by-owner")
+}[]> => api.get("/api/reports/closed-by-owner")

@@ -1,20 +1,11 @@
 import React, { useRef } from 'react'
 import { useTheme } from '../theme-provider'
-import type { ChartOptions } from 'chart.js'
+import type { ChartData, ChartOptions } from 'chart.js'
 import { Pie } from 'react-chartjs-2'
 
-interface Data {
-    labels: string[] | undefined;
-    datasets: {
-        label: string;
-        data: number[] | undefined;
-        backgroundColor: string[];
-        borderWidth: number;
-    }[];
-}
 
 interface PieChartProps {
-    data: Data
+    data: ChartData<"pie", number[] | undefined>
 }
 
 export default function PieChart({ data }: PieChartProps) {

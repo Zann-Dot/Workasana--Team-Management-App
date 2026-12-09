@@ -1,22 +1,13 @@
 import React, { useRef } from 'react'
 import { useTheme } from '../theme-provider'
-import type { ChartOptions } from 'chart.js'
+import type { ChartData, ChartOptions } from 'chart.js'
 import { Bar } from 'react-chartjs-2'
 
-interface Data {
-    labels: string[];
-    datasets: {
-        label: string;
-        data: (number | undefined)[];
-        backgroundColor: string[];
-    }[];
+interface BarChartProps {
+    data: ChartData<"bar", (number | undefined)[] | string[] | undefined, unknown>
 }
 
-interface PieChartProps {
-    data: Data
-}
-
-export default function BarChart({ data }: PieChartProps) {
+export default function BarChart({ data }: BarChartProps) {
     const chartRef = useRef(null)
     const { theme } = useTheme()
     const dpr = Math.max(window.devicePixelRatio || 1, 2)
