@@ -1,4 +1,4 @@
-import { getDashboardStats, getLastWeekReport, getOverdues, getPendingTasksReport, getUpcomingDeadline } from "@/api/reports";
+import { getDashboardStats, getLastWeekReport, getOverdues, getPendingTasksReport, getTasksClosedByProjects, getTasksClosedByTeams, getTasksClosedByUsers, getUpcomingDeadline } from "@/api/reports";
 import { useQuery } from "@tanstack/react-query";
 
 export interface DashboardStats {
@@ -57,5 +57,26 @@ export function usePendingTasksReport() {
     return useQuery({
         queryFn: getPendingTasksReport,
         queryKey: ["pendingTasksReport"]
+    })
+}
+
+export function useClosedByTeams() {
+    return useQuery({
+        queryFn: getTasksClosedByTeams,
+        queryKey: ["tasksClosedByTeams"]
+    })
+}
+
+export function useClosedByProjects() {
+    return useQuery({
+        queryFn: getTasksClosedByProjects,
+        queryKey: ["tasksClosedByProjects"]
+    })
+}
+
+export function useClosedByUsers() {
+    return useQuery({
+        queryFn: getTasksClosedByUsers,
+        queryKey: ["tasksClosedByUsers"]
     })
 }
