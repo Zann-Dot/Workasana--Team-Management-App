@@ -1,271 +1,130 @@
-import { useTheme } from "@/components/theme-provider"
+import BarChart from "@/components/charts/BarChart"
+import PieChart from "@/components/charts/PieChart"
 import { Badge } from "@/components/ui/badge"
 import { useGetLastWeekReport, usePendingTasksReport } from "@/hooks/useReports"
-import { ChartPieIcon } from "@phosphor-icons/react"
+import { ChartBarIcon, ChartPieIcon } from "@phosphor-icons/react"
 import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend,
-    ArcElement,
-    type ChartOptions,
+   Chart as ChartJS,
+   CategoryScale,
+   LinearScale,
+   BarElement,
+   Title,
+   Tooltip,
+   Legend,
+   ArcElement,
 } from "chart.js"
-import { useRef } from "react"
-import { Bar, Pie } from "react-chartjs-2"
 
 ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend,
-    ArcElement
+   CategoryScale,
+   LinearScale,
+   BarElement,
+   Title,
+   Tooltip,
+   Legend,
+   ArcElement
 )
 
 export default function Reports() {
-    const chartRef = useRef(null)
-    const dpr = Math.max(window.devicePixelRatio || 1, 2)
-    const { theme } = useTheme()
-    const { data: lastWeek } = useGetLastWeekReport()
-    const { data: pendingReport } = usePendingTasksReport()
-    const colorMode = theme !== "dark" ? "#1e2939" : "#ffffff"
+   const { data: lastWeek } = useGetLastWeekReport()
+   const { data: pendingReport } = usePendingTasksReport()
 
-    const barData = {
-        labels: ["Task Pending Count", "Total Days Pending"],
-        datasets: [
-            {
-                label: "",
-                data: [pendingReport?.pendingTasksCount, pendingReport?.totalDaysPending],
-                backgroundColor: [
-                    "#1651F3",
-                    "#FFB619",
-                ],
-                borderColor: theme === "dark" ? "#1e2939" : "#ffffff",
-            },
-        ],
-    }
+   const barData = {
+      labels: ["Task Pending Count", "Total Days Pending"],
+      datasets: [
+         {
+            label: "",
+            data: [
+               pendingReport?.pendingTasksCount,
+               pendingReport?.totalDaysPending,
+            ],
+            backgroundColor: ["#1651F3", "#FFB619"],
+            borderRadius: 12,
+         },
+      ],
+   }
 
-    const pieData = {
-        labels: lastWeek?.map((dp) => dp.date),
-        datasets: [
-            {
-                label: "Task completed",
-                data: lastWeek?.map((dp) => dp.count),
-                backgroundColor: [
-                    "#1651F3",
-                    "#2B61F4",
-                    "#0B41D5",
-                    "#FFB619",
-                    "#0A3BC2",
-                    "#04184E",
-                    "#051E61",
-                ],
-                borderColor: theme === "dark" ? "#1e2939" : "#ffffff",
-            },
-        ],
-    }
+   const colorCode = [
+      "#3567F2",
+      "#1651F1",
+      "#071DE6",
+      "#0416B6",
+      "#002485",
+      "#000B71",
+      "#04184E",
+      "#FFB619",
+   ]
 
-    const defaultOptionsPie: ChartOptions<"pie"> = {
-        responsive: true,
-        maintainAspectRatio: false,
-        devicePixelRatio: dpr,
-        animation: {
-            animateScale: true,
-            animateRotate: true,
-            duration: 1000,
-            easing: "easeInOutQuart",
-        },
-        layout: {
-            padding: {
-                top: 10,
-                right: 20,
-                bottom: 10,
-                left: 10,
-            },
-        },
-        plugins: {
-            legend: {
-                display: false,
-                position: "bottom",
-                labels: {
-                    usePointStyle: true,
-                    padding: 18,
-                    color: theme === "dark" ? "#a3a3a3" : "#0B0909",
-                    font: {
-                        size: 14,
-                        weight: 400,
-                    },
-                },
-            },
-            tooltip: {
-                backgroundColor: "rgba(17, 24, 39, 0.9)",
-                titleFont: { size: 13, weight: "bold" },
-                bodyFont: { size: 12 },
-                padding: 12,
-                cornerRadius: 8,
-                boxPadding: 6,
-            },
-        },
-    }
+   const pieData = {
+      labels: lastWeek?.map((dp) => dp.date),
+      datasets: [
+         {
+            label: "Task completed",
+            data: lastWeek?.map((dp) => dp.count),
+            backgroundColor: colorCode.map((hex, i) => {
+               const INACTIVE_COLOR = "#A8B1C3"
+               const count = lastWeek?.[i]?.count ?? 0
+               return count > 0 ? hex : INACTIVE_COLOR
+            }),
+            borderWidth: 0,
+         },
+      ],
+   }
 
-    const defaultOptionsBar: ChartOptions<"bar"> = {
-        responsive: true,
-        maintainAspectRatio: false,
-        devicePixelRatio: dpr,
-        indexAxis: "x",
-        animation: {
-            duration: 1000,
-            easing: "easeOutQuart",
-        },
-        plugins: {
-            legend: {
-                display: false,
-                position: "bottom",
-                labels: {
-                    usePointStyle: true,
-                    padding: 16,
-                    color: colorMode,
-                    font: {
-                        size: 14,
-                        weight: 500,
-                    },
-                },
-            },
-            tooltip: {
-                backgroundColor: "rgba(17, 24, 39, 0.9)",
-                titleFont: { size: 13, weight: "bold" },
-                bodyFont: { size: 12 },
-                padding: 12,
-                cornerRadius: 8,
-                boxPadding: 6,
-            },
-        },
-        scales: {
-            x: {
-                grid: {
-                    display: false,
-                },
-                ticks: {
-                    font: {
-                        size: 12,
-                    },
-                    color: colorMode
-                },
-            },
-            y: {
-                grid: {
-                    color: "rgba(156, 163, 175, 0.20)",
-                },
-                ticks: {
-                    color: colorMode,
-                    font: {
-                        size: 12,
-                    },
-                    stepSize: 1,
-                },
-                beginAtZero: true,
-                title: {
-                    display: true,
-                    text: 'Task',
-                    font: {
-                        size: 14
-                    },
-                    color: colorMode,
-                },
-            },
+   const CHART_CONFIG = [
+      {
+         icon: <ChartPieIcon className="h-5 w-5" />,
+         title: "Total Work Done Last Week",
+         subTitle: "Proportion of total task closed",
+         badge: "Pie Chart",
+         component: <PieChart data={pieData} />,
+      },
+      {
+         icon: <ChartBarIcon className="h-5 w-5" />,
+         title: "Total Days of Work Pending",
+         subTitle: "Total task pending vs total days pending",
+         badge: "Bar Chart",
+         component: <BarChart data={barData} />,
+      },
+   ]
 
-        },
-    };
-    return (
-        <div className="flex min-h-[calc(100vh-4rem-81px)] flex-1 flex-col overflow-auto">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 p-4">
-                <div className="group relative overflow-clip rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-all duration-300 hover:shadow-md dark:border-gray-700/60 dark:bg-gray-800/80">
-                    <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3.5 dark:border-gray-700/60">
+   return (
+      <div className="flex min-h-[calc(100vh-4rem-81px)] flex-1 flex-col overflow-auto">
+         <div className="grid grid-cols-1 gap-6 p-4 lg:grid-cols-2">
+            {CHART_CONFIG.map((cfg, i) => {
+               return (
+                  <div
+                     key={i}
+                     className="group relative overflow-clip rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-all duration-300 hover:shadow-md dark:border-gray-700/60 dark:bg-gray-800/80"
+                  >
+                     <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3.5 dark:border-gray-700/60">
                         <div className="flex items-center gap-2.5">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-primary dark:bg-blue-900/40 dark:text-blue-500">
-                                <ChartPieIcon className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h3 className="max-[400px]:text-sm text-base font-bold text-gray-900 dark:text-white">
-                                    Total Work Done Last Week
-                                </h3>
-                                <p className="max-[400px]:text-[10px] text-xs text-gray-500 dark:text-gray-400">
-                                    Proportion of total task closed
-                                </p>
-                            </div>
+                           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-primary dark:bg-blue-900/40 dark:text-blue-500">
+                              {cfg.icon}
+                           </div>
+                           <div>
+                              <h3 className="text-base font-bold text-gray-900 max-[400px]:text-sm dark:text-white">
+                                 {cfg.title}
+                              </h3>
+                              <p className="text-xs text-gray-500 max-[400px]:text-[10px] dark:text-gray-400">
+                                 {cfg.subTitle}
+                              </p>
+                           </div>
                         </div>
-                        <Badge className="text-nowrap bg-blue-100 text-primary dark:bg-blue-900/40 dark:text-blue-500">
-                            Pie Chart
+                        <Badge className="bg-blue-100 text-nowrap text-primary dark:bg-blue-900/40 dark:text-blue-500">
+                           {cfg.badge}
                         </Badge>
-                    </div>
-                    {true ? (
-                        <div
-                            className="relative w-full"
-                            style={{
-                                height: "300px",
-                                minHeight: "300px",
-                            }}
-                        >
-                            <Pie
-                                ref={chartRef}
-                                key="pie_chart"
-                                data={pieData}
-                                options={defaultOptionsPie}
-                            />
-                        </div>
-                    ) : (
+                     </div>
+                     {true ? (
+                        cfg.component
+                     ) : (
                         <div className="flex h-75 items-center justify-center text-xs text-gray-400">
-                            No pipeline data available
+                           No pipeline data available
                         </div>
-                    )}
-                </div>
-
-                <div className="group relative overflow-clip rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-all duration-300 hover:shadow-md dark:border-gray-700/60 dark:bg-gray-800/80">
-                    <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3.5 dark:border-gray-700/60">
-                        <div className="flex items-center gap-2.5">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-primary dark:bg-blue-900/40 dark:text-blue-500">
-                                <ChartPieIcon className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h3 className="max-[400px]:text-sm text-base font-bold text-gray-900 dark:text-white">
-                                    Total Days of Work Pending
-                                </h3>
-                                <p className="max-[400px]:text-[10px] text-xs text-gray-500 dark:text-gray-400">
-                                    Proportion of total task pending vs total days pending
-                                </p>
-                            </div>
-                        </div>
-                        <Badge className="text-nowrap bg-blue-100 text-primary dark:bg-blue-900/40 dark:text-blue-500">
-                            Bar Chart
-                        </Badge>
-                    </div>
-                    {true ? (
-                        <div
-                            className="relative w-full"
-                            style={{
-                                height: "300px",
-                                minHeight: "300px",
-                            }}
-                        >
-                            <Bar
-                                ref={chartRef}
-                                key="bar_chart"
-                                data={barData}
-                                options={defaultOptionsBar}
-                            />
-                        </div>
-                    ) : (
-                        <div className="flex h-75 items-center justify-center text-xs text-gray-400">
-                            No pipeline data available
-                        </div>
-                    )}
-                </div>
-
-            </div>
-        </div>
-    )
+                     )}
+                  </div>
+               )
+            })}
+         </div>
+      </div>
+   )
 }
