@@ -1,4 +1,4 @@
-import { getDashboardStats, getLastWeekReport, getOverdues, getUpcomingDeadline } from "@/api/reports";
+import { getDashboardStats, getLastWeekReport, getOverdues, getPendingTasksReport, getUpcomingDeadline } from "@/api/reports";
 import { useQuery } from "@tanstack/react-query";
 
 export interface DashboardStats {
@@ -49,6 +49,13 @@ export function useOverdues() {
 export function useGetLastWeekReport() {
     return useQuery({
         queryFn: getLastWeekReport,
-        queryKey: ["getLastWeekReport"]
+        queryKey: ["lastWeekReport"]
+    })
+}
+
+export function usePendingTasksReport() {
+    return useQuery({
+        queryFn: getPendingTasksReport,
+        queryKey: ["pendingTasksReport"]
     })
 }

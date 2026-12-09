@@ -20,3 +20,7 @@ export async function getOverdues(): Promise<Overdue[]> {
 export const getLastWeekReport = async (): Promise<
     { date: "string"; count: "number" }[]
 > => api.get("/api/reports/last-week")
+
+export const getPendingTasksReport = async (): Promise<
+    { totalDaysPending: number, pendingTasksCount: number }
+> => api.get("/api/reports/pending")
