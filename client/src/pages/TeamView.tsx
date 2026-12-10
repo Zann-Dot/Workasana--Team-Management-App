@@ -4,7 +4,9 @@ import {
   CaretRightIcon,
   DotsThreeIcon,
   PencilSimpleIcon,
+  PlusIcon,
   TrashIcon,
+  UsersFourIcon,
   UsersIcon,
   WarningIcon,
 } from "@phosphor-icons/react"
@@ -35,9 +37,17 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetTasks } from "@/hooks/useTasks"
 import { useTeam } from "@/hooks/useTeams"
-import { useGetUsersForTeam, type Users } from "@/hooks/useUser"
+import { useGetUsers, useGetUsersForTeam, type Users } from "@/hooks/useUser"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import TeamModal from "@/components/TeamModal"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 
 export default function TeamView() {
   const { id } = useParams()
@@ -61,7 +71,7 @@ export default function TeamView() {
   const { searchParams } = useFilterParams(taskQueries)
   const param = new URLSearchParams(searchParams)
 
-  const { data: members, isLoading: isMembersLoading } = useGetUsersForTeam(id)
+  const { data: members, isLoading: isMembersLoading, isError: isMembersError } = useGetUsersForTeam(id)
   const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
   const {
     data: team,
@@ -244,6 +254,7 @@ export default function TeamView() {
         open={isMembersOpen}
         onOpenChange={setIsMembersOpen}
         members={members}
+        isError={isMembersError}
       />
 
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
@@ -285,6 +296,7 @@ export default function TeamView() {
 
 interface TeamMembersDisplayProps {
   open: boolean
+  isError: boolean
   members?: Users[]
   onOpenChange: (open: boolean) => void
 }
@@ -293,30 +305,73 @@ function TeamMembersDisplay({
   open,
   onOpenChange,
   members,
+  isError
 }: TeamMembersDisplayProps) {
+  const { data: users } = useGetUsers()
+  const nonMembers = users?.filter((u) => members?.includes(u))
   function formatName(name: string) {
     return name.replace(/\b\w/g, (char) => char.toUpperCase())
   }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="max-h-[90vh] scrollbar-none overflow-y-auto sm:max-w-lg"
         showCloseButton
       >
-        <DialogHeader>Members</DialogHeader>
+        <DialogHeader>
+          Members List
+          <Combobox items={nonMembers}>
+            <ComboboxInput placeholder="Add a new member" />
+            <ComboboxContent>
+              <ComboboxEmpty>No members found.</ComboboxEmpty>
+              <ComboboxList>
+                {(item: Users) => (
+                  <ComboboxItem key={item._id} value={item.name}>
+                    {item.name}
+                    <Badge
+                      variant={"secondary"}
+                      className="ms-1.5 text-xs text-muted-foreground"
+                    >
+                      {item.email}
+                    </Badge>
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </DialogHeader>
         <div className="flex flex-wrap gap-1.5">
+          {isError || (members && members?.length < 1) && (
+            <div className="flex my-3 text-primary/50 dark:text-blue-400/70 flex-col items-center w-full">
+              <UsersFourIcon size={26} />
+              Feels lonely here, add new member.
+            </div>
+          )}
           {members?.map((m) => {
             const member = formatName(m.name)
             return (
               <div
                 key={m._id}
-                className="w-fit rounded-sm border border-border px-3 py-1 text-center"
+                className="w-fit rounded-sm border border-border px-3 py-1"
               >
                 {member}
+                <Badge
+                  variant={"secondary"}
+                  className="ms-1.5 text-xs text-muted-foreground"
+                >
+                  {m.email}
+                </Badge>
               </div>
             )
           })}
         </div>
+        <DialogFooter>
+          <Button>
+            <PlusIcon />
+            Add new member
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )
