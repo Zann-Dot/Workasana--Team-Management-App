@@ -3,8 +3,19 @@ import DoughnutChart from "@/components/charts/DoughnutChart"
 import LineChart from "@/components/charts/LineChart"
 import PieChart from "@/components/charts/PieChart"
 import { Badge } from "@/components/ui/badge"
-import { useClosedByProjects, useClosedByTeams, useClosedByUsers, useGetLastWeekReport, usePendingTasksReport } from "@/hooks/useReports"
-import { ChartBarIcon, ChartDonutIcon, ChartLineIcon, ChartPieIcon } from "@phosphor-icons/react"
+import {
+   useClosedByProjects,
+   useClosedByTeams,
+   useClosedByUsers,
+   useGetLastWeekReport,
+   usePendingTasksReport,
+} from "@/hooks/useReports"
+import {
+   ChartBarIcon,
+   ChartDonutIcon,
+   ChartLineIcon,
+   ChartPieIcon,
+} from "@phosphor-icons/react"
 import {
    Chart as ChartJS,
    CategoryScale,
@@ -32,11 +43,31 @@ ChartJS.register(
 )
 
 export default function Reports() {
-   const { data: lastWeek } = useGetLastWeekReport()
-   const { data: pendingReport } = usePendingTasksReport()
-   const { data: closedByTeams } = useClosedByTeams()
-   const { data: closedByProjects } = useClosedByProjects()
-   const { data: closedByUsers } = useClosedByUsers()
+   const {
+      data: lastWeek,
+      isError: isLastWeekError,
+      isLoading: isLastWeekLoading,
+   } = useGetLastWeekReport()
+   const {
+      data: pendingReport,
+      isError: isPendingError,
+      isLoading: isPendingLoading,
+   } = usePendingTasksReport()
+   const {
+      data: closedByTeams,
+      isError: isClosedByTeamsError,
+      isLoading: isClosedByTeamsLoading,
+   } = useClosedByTeams()
+   const {
+      data: closedByUsers,
+      isError: isClosedByUsersError,
+      isLoading: isClosedByUsersLoading,
+   } = useClosedByUsers()
+   const {
+      data: closedByProjects,
+      isError: isClosedByProjectsError,
+      isLoading: isClosedByProjectsLoading,
+   } = useClosedByProjects()
 
    const colorCode = [
       "#668DFB",
@@ -50,11 +81,11 @@ export default function Reports() {
    ]
 
    const doughnutData: ChartData<"doughnut", string[] | undefined> = {
-      labels: closedByProjects?.map(cp => cp.project),
+      labels: closedByProjects?.map((cp) => cp.project),
       datasets: [
          {
             label: "Tasks Completed",
-            data: closedByProjects?.map(cp => cp.tasksClosed),
+            data: closedByProjects?.map((cp) => cp.tasksClosed),
             backgroundColor: colorCode.map((hex, i) => {
                const INACTIVE_COLOR = "#A8B1C3"
                const count = closedByProjects?.[i]?.tasksClosed ?? 0
@@ -63,24 +94,24 @@ export default function Reports() {
             borderWidth: 0,
             spacing: 3,
             spacingMode: "parallel",
-            hoverOffset: 10
-         }
-      ]
+            hoverOffset: 10,
+         },
+      ],
    }
 
-   const lineData = {
-      labels: closedByTeams?.map(ct => ct.team),
+   const lineData: ChartData<"line", string[] | undefined> = {
+      labels: closedByTeams?.map((ct) => ct.team),
       datasets: [
          {
             label: "Tasks completed",
-            data: closedByTeams?.map(ct => ct.tasksClosed),
+            data: closedByTeams?.map((ct) => ct.tasksClosed),
             backgroundColor: "#071DE6",
-            borderColor: 'rgb(53, 162, 235)',
+            borderColor: "rgb(53, 162, 235)",
          },
-      ]
+      ],
    }
 
-   const barData = {
+   const barData: ChartData<"bar", (number | undefined)[]> = {
       labels: ["Task Pending Count", "Total Days Pending"],
       datasets: [
          {
@@ -96,18 +127,18 @@ export default function Reports() {
    }
 
    const barData2: ChartData<"bar", string[] | undefined> = {
-      labels: closedByUsers?.map(cu => cu.name),
+      labels: closedByUsers?.map((cu) => cu.name),
       datasets: [
          {
             label: "Task Completed",
-            data: closedByUsers?.map(cu => cu.tasksClosed),
+            data: closedByUsers?.map((cu) => cu.tasksClosed),
             backgroundColor: closedByUsers?.map((user, index) => {
                return (Number(user.tasksClosed) ?? 0) > 0
                   ? colorCode[index % colorCode.length]
                   : "#A8B1C3"
             }),
             borderRadius: 12,
-            barThickness: 100
+            barThickness: 100,
          },
       ],
    }
@@ -126,7 +157,7 @@ export default function Reports() {
             borderWidth: 0,
             spacing: 2,
             spacingMode: "parallel",
-            hoverOffset: 10
+            hoverOffset: 10,
          },
       ],
    }
@@ -134,31 +165,43 @@ export default function Reports() {
    const CHART_CONFIG = [
       {
          icon: <ChartPieIcon className="h-5 w-5" />,
-         title: "Total Work Done Last Week",
-         subTitle: "Proportion of total task closed",
+         title: "Completed Work Last Week",
+         subTitle: "Share of closed tasks across the past seven days",
          badge: "Pie Chart",
          component: <PieChart data={pieData} />,
+         isError: isLastWeekError,
+         isLoading: isLastWeekLoading,
+         error: "No last week data available.",
       },
       {
          icon: <ChartBarIcon className="h-5 w-5" />,
-         title: "Total Days of Work Pending",
-         subTitle: "Total task pending vs total days pending",
+         title: "Pending Workload & Backlog Days",
+         subTitle: "Comparison of tasks pending against total pending days",
          badge: "Bar Chart",
          component: <BarChart data={barData} />,
+         isError: isPendingError,
+         isLoading: isPendingLoading,
+         error: "No pending workload data available.",
       },
       {
          icon: <ChartLineIcon className="h-5 w-5" />,
-         title: "Total tasks closed by teams",
-         subTitle: "Total tasks closed by teams",
+         title: "Closed Tasks by Team",
+         subTitle: "Completed task volume broken down by team",
          badge: "Bar Chart",
          component: <LineChart data={lineData} />,
+         isError: isClosedByTeamsError,
+         isLoading: isClosedByTeamsLoading,
+         error: "No team data available.",
       },
       {
          icon: <ChartDonutIcon className="h-5 w-5" />,
-         title: "Total tasks closed by projects",
-         subTitle: "Total tasks closed by projects",
+         title: "Closed Tasks by Project",
+         subTitle: "Completed task distribution across projects",
          badge: "Doughnut Chart",
          component: <DoughnutChart data={doughnutData} />,
+         isError: isClosedByProjectsError,
+         isLoading: isClosedByProjectsLoading,
+         error: "No project data available.",
       },
    ]
 
@@ -189,19 +232,26 @@ export default function Reports() {
                            {cfg.badge}
                         </Badge>
                      </div>
-                     {true ? (
-                        cfg.component
-                     ) : (
-                        <div className="flex h-75 items-center justify-center text-xs text-gray-400">
-                           No pipeline data available
+                     {cfg.isLoading ? (
+                        <div className="flex h-75 shimmer items-center justify-center text-sm text-gray-400 shimmer-duration-3000">
+                           Loading charts <ChartBarIcon className="ms-1" />
                         </div>
+                     ) : (
+                        <>
+                           {!cfg.isError ? (
+                              cfg.component
+                           ) : (
+                              <div className="flex h-75 items-center justify-center text-xs text-gray-400">
+                                 {cfg.error}
+                              </div>
+                           )}
+                        </>
                      )}
                   </div>
                )
             })}
 
-            <div className="lg:col-span-2 group relative overflow-clip rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-all duration-300 hover:shadow-md dark:border-gray-700/60 dark:bg-gray-800/80"
-            >
+            <div className="group relative overflow-clip rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-all duration-300 hover:shadow-md lg:col-span-2 dark:border-gray-700/60 dark:bg-gray-800/80">
                <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3.5 dark:border-gray-700/60">
                   <div className="flex items-center gap-2.5">
                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-primary dark:bg-blue-900/40 dark:text-blue-500">
@@ -209,10 +259,10 @@ export default function Reports() {
                      </div>
                      <div>
                         <h3 className="text-base font-bold text-gray-900 max-[400px]:text-sm dark:text-white">
-                           Total tasks closed by users
+                           Closed Tasks by User
                         </h3>
                         <p className="text-xs text-gray-500 max-[400px]:text-[10px] dark:text-gray-400">
-                           Total tasks closed by user
+                           Completed task volume broken down by each user
                         </p>
                      </div>
                   </div>
@@ -220,12 +270,20 @@ export default function Reports() {
                      Bar Chart
                   </Badge>
                </div>
-               {true ? (
-                  <BarChart data={barData2} />
-               ) : (
-                  <div className="flex h-75 items-center justify-center text-xs text-gray-400">
-                     No pipeline data available
+               {isClosedByUsersLoading ? (
+                  <div className="flex h-75 shimmer items-center justify-center text-sm text-gray-400 shimmer-duration-3000">
+                     Loading charts <ChartBarIcon className="ms-1" />
                   </div>
+               ) : (
+                  <>
+                     {!isClosedByUsersError ? (
+                        <BarChart data={barData2} />
+                     ) : (
+                        <div className="flex h-75 items-center justify-center text-xs text-gray-400">
+                           No users data available
+                        </div>
+                     )}
+                  </>
                )}
             </div>
          </div>
