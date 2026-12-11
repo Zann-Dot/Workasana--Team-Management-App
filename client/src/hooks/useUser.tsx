@@ -6,9 +6,11 @@ import {
     loginAuth,
     resetPassword,
     signup,
+    updateUserDetails,
 } from "@/api/user"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Teams } from "./useTeams"
+import { toast } from "@/components/ui/toast"
 export type Login = {
     email: string
     password: string
@@ -89,5 +91,32 @@ export function useGetUsersForProject(projectId?: string) {
     return useQuery({
         queryFn: () => getUsersForProject(projectId),
         queryKey: ["users", "project-users", projectId],
+    })
+}
+
+export function useModifyUser(userId: string = "") {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: updateUserDetails,
+        onSuccess: (data: any) => {
+            queryClient.invalidateQueries({ queryKey: ["user", userId] })
+            toast.add({
+                title: data?.message,
+                id: "success",
+                timeout: 2500,
+                type: "success",
+            })
+        },
+
+        onError: (err) => {
+            console.error(err.message)
+            toast.add({
+                title: err.message,
+                id: "error",
+                timeout: 2500,
+                priority: "high",
+                type: "error",
+            })
+        },
     })
 }
