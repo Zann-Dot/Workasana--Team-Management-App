@@ -74,7 +74,7 @@ userRouter.post(
 
 userRouter.get("/auth/user", authenticateToken, async (req, res) => {
    try {
-      const user = await Users.findById(req.user.userId);
+      const user = await Users.findById(req.user.userId).populate("team");
       res.json(user);
    } catch (error) {
       res.status(500).json({ error: error.message });
@@ -94,18 +94,62 @@ userRouter.get("/users", async (req, res) => {
 
 userRouter.put("/auth/user", authenticateToken, async (req, res) => {
    try {
+      const { name, email, password } = req.body;
+      const updates = {};
+
+      if (name !== undefined) {
+         updates.name = name;
+      }
+
+      if (email !== undefined) {
+         updates.email = email;
+      }
+
+      if (password !== undefined) {
+         if (!password) {
+            return res.status(400).json({
+               success: false,
+               error: "Password cannot be empty."
+            });
+         }
+         const hash = await getHashedPassword(password);
+         if (!hash) {
+            return res.status(500).json({
+               success: false,
+               error: "Internal server error while processing password."
+            });
+         }
+         updates.password = hash;
+      }
+
+      if (Object.keys(updates).length === 0) {
+         return res.status(400).json({
+            success: false,
+            error: "Provide at least one field to update (name, email, or password)."
+         });
+      }
+
       const updatedUser = await Users.findByIdAndUpdate(
          req.user.userId,
-         req.body,
-         { new: true }
-      )
-      if (!updatedUser)
-         return res.status(404).json({ success: false, error: "Cannot update the user" });
-      res.json({
+         { $set: updates },
+         {
+            new: true,
+            runValidators: true
+         }
+      ).select("-password");
+
+      if (!updatedUser) {
+         return res.status(404).json({
+            success: false,
+            error: "Cannot update the user."
+         });
+      }
+
+      return res.status(200).json({
          success: true,
          message: "User updated successfully",
          updatedUser
-      })
+      });
    } catch (error) {
       res.status(500).json({ error: error.message })
    }
