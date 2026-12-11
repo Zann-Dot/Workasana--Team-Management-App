@@ -92,7 +92,7 @@ userRouter.get("/users", async (req, res) => {
    }
 });
 
-userRouter.put("/auth/user", async (req, res) => {
+userRouter.put("/auth/user", authenticateToken, async (req, res) => {
    try {
       const updatedUser = await Users.findByIdAndUpdate(
          req.user.userId,
