@@ -22,3 +22,6 @@ export const getUsersForProject = async (
 
 export const getUsersForTeam = async (teamId?: string): Promise<Users[]> =>
     api.get(`/api/users/teams/${teamId}`)
+
+export const fetchUser = async (): Promise<Users> =>
+    api.get(`/api/auth/user`)

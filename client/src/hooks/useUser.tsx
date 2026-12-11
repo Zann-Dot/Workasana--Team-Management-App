@@ -1,4 +1,5 @@
 import {
+    fetchUser,
     getUsers,
     getUsersForProject,
     getUsersForTeam,
@@ -67,6 +68,13 @@ export function useGetUsers() {
     return useQuery({
         queryFn: getUsers,
         queryKey: ["users"],
+    })
+}
+
+export function useGetUser(userId: string) {
+    return useQuery({
+        queryFn: fetchUser,
+        queryKey: ["user", userId],
     })
 }
 

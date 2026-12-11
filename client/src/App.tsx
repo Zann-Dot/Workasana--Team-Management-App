@@ -14,6 +14,7 @@ import TaskView from "./pages/TaskView"
 import Teams from "./pages/Teams"
 import TeamView from "./pages/TeamView"
 import Reports from "./pages/Reports"
+import MyAccount from "./pages/MyAccount"
 
 export function App() {
   return (
@@ -35,6 +36,7 @@ export function App() {
           <Route path="teams" element={<Teams />} />
           <Route path="teams/:id" element={<TeamView />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="account" element={<MyAccount />} />
         </Route>
       </Route>
 
