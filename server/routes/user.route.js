@@ -92,6 +92,25 @@ userRouter.get("/users", async (req, res) => {
    }
 });
 
+userRouter.put("/auth/user", async (req, res) => {
+   try {
+      const updatedUser = await Users.findByIdAndUpdate(
+         req.user.userId,
+         req.body,
+         { new: true }
+      )
+      if (!updatedUser)
+         return res.status(404).json({ success: false, error: "Cannot update the user" });
+      res.json({
+         success: true,
+         message: "User updated successfully",
+         updatedUser
+      })
+   } catch (error) {
+      res.status(500).json({ error: error.message })
+   }
+})
+
 userRouter.put(
    "/auth/reset-password",
    validatePayload,
