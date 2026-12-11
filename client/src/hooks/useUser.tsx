@@ -73,10 +73,10 @@ export function useGetUsers() {
     })
 }
 
-export function useGetUser(userId: string) {
+export function useGetUser() {
     return useQuery({
         queryFn: fetchUser,
-        queryKey: ["user", userId],
+        queryKey: ["user"],
     })
 }
 

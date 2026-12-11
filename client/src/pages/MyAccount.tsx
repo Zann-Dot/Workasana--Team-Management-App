@@ -28,7 +28,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useGetUser } from "@/hooks/useUser"
+import { useGetUser, useModifyUser } from "@/hooks/useUser"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 type EditableField = "name" | "email" | "team" | "password"
@@ -48,7 +48,7 @@ function formatDate(date?: string | Date): string {
 }
 
 export default function MyAccount() {
-  const { data: user, isLoading, isError } = useGetUser("me")
+  const { data: user, isLoading, isError } = useGetUser()
   const [editingField, setEditingField] = useState<EditableField | null>(null)
   const [draftValue, setDraftValue] = useState("")
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
@@ -195,6 +195,7 @@ export default function MyAccount() {
                     />
                   }
                   label="Full Name"
+                  inputType="name"
                   value={user?.name ?? "—"}
                   placeholder="Enter your full name"
                   loading={isLoading}
@@ -239,7 +240,7 @@ export default function MyAccount() {
                   value={teamName}
                   placeholder="Enter team name"
                   loading={isLoading}
-                  isEditing={editingField === "team"}
+                  isEditing={false}
                   draftValue={draftValue}
                   onDraftChange={setDraftValue}
                   onEditClick={() =>
@@ -361,10 +362,13 @@ function AccountFieldRow({
   onEditClick: () => void
   onCancel: () => void
 }) {
+  const { data: user } = useGetUser()
+  const userId = user?._id
+  const { mutate } = useModifyUser(userId)
 
   function handleUserUpdate() {
-    console.log(draftValue);
-
+    const payload = { [inputType]: draftValue }
+    mutate(payload)
   }
   return (
     <div className="px-5 py-4">

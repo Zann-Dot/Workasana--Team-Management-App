@@ -26,5 +26,5 @@ export const getUsersForTeam = async (teamId?: string): Promise<Users[]> =>
 export const fetchUser = async (): Promise<Users> =>
     api.get(`/api/auth/user`)
 
-export const updateUserDetails = async (payload: Record<string, string>) =>
+export const updateUserDetails = async (payload: Record<any, string>) =>
     api.put("/api/auth/user", payload)
