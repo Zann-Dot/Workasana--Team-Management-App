@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react"
 import { Separator } from "./ui/separator"
 import { NavLink } from "react-router"
+import { useGetUser } from "@/hooks/useUser"
 
 const NAV_ITEMS = [
    { icon: HouseSimpleIcon, label: "Overview", id: "dashboard" },
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
 ]
 
 export default function AppSidebar() {
+   const { data: user } = useGetUser()
    return (
       <aside className="fixed left-0 z-1 hidden h-screen w-56 shrink-0 border-r bg-card/52 lg:flex lg:flex-col">
          <div className="flex flex-1 flex-col gap-1 px-3 py-5">
@@ -31,9 +33,9 @@ export default function AppSidebar() {
                   <UserCircleIcon weight="duotone" className="size-5" />
                </div>
                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">Alex Johnson</p>
+                  <p className="truncate text-sm font-semibold">{user?.name}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                     Product Manager
+                     {user?.team.name}
                   </p>
                </div>
             </NavLink>
