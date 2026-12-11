@@ -94,11 +94,15 @@ userRouter.get("/users", async (req, res) => {
 
 userRouter.put("/auth/user", authenticateToken, async (req, res) => {
    try {
-      const { name, email, password } = req.body;
+      const { name, email, password, team } = req.body;
       const updates = {};
 
       if (name !== undefined) {
          updates.name = name;
+      }
+
+      if (team !== undefined) {
+         updates.team = team;
       }
 
       if (email !== undefined) {
