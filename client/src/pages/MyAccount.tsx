@@ -48,12 +48,12 @@ function formatDate(date?: string | Date): string {
 }
 
 export default function MyAccount() {
-  const { data: user, isLoading, isError } = useGetUser()
+  const { data: user, isLoading, isError, isFetching } = useGetUser()
   const [editingField, setEditingField] = useState<EditableField | null>(null)
   const [draftValue, setDraftValue] = useState("")
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
-
+  const isUserDetailsLoading = isLoading || isFetching
   const toggleEdit = (field: EditableField, currentValue: string) => {
     if (editingField === field) {
       setEditingField(null)
@@ -125,7 +125,7 @@ export default function MyAccount() {
             <Card>
               <CardContent className="flex flex-col items-start gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
-                  {isLoading ? (
+                  {isUserDetailsLoading ? (
                     <Skeleton className="size-14 shrink-0 rounded-full" />
                   ) : (
                     <Avatar className="size-14 ring-2 ring-primary/15 ring-offset-2 ring-offset-background">
@@ -136,7 +136,7 @@ export default function MyAccount() {
                   )}
 
                   <div className="flex flex-col gap-1">
-                    {isLoading ? (
+                    {isUserDetailsLoading ? (
                       <>
                         <Skeleton className="h-5 w-40" />
                         <Skeleton className="h-3.5 w-52" />
@@ -162,7 +162,7 @@ export default function MyAccount() {
                   </div>
                 </div>
 
-                {!isLoading && (
+                {!isUserDetailsLoading && (
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <CalendarBlankIcon
                       weight="duotone"
@@ -189,6 +189,30 @@ export default function MyAccount() {
               <CardContent className="flex flex-col divide-y p-0">
                 <AccountFieldRow
                   icon={
+                    <BuildingsIcon
+                      weight="duotone"
+                      className="size-4 text-muted-foreground"
+                    />
+                  }
+                  label="Team"
+                  value={teamName}
+                  placeholder="Enter team name"
+                  loading={isUserDetailsLoading}
+                  isEditing={false}
+                  draftValue={draftValue}
+                  onDraftChange={setDraftValue}
+                  isTeam={true}
+                  onEditClick={() =>
+                    toggleEdit(
+                      "team",
+                      teamName === "—" ? "" : teamName
+                    )
+                  }
+                  onCancel={handleCancel}
+                />
+
+                <AccountFieldRow
+                  icon={
                     <UserIcon
                       weight="duotone"
                       className="size-4 text-muted-foreground"
@@ -198,7 +222,7 @@ export default function MyAccount() {
                   inputType="name"
                   value={user?.name ?? "—"}
                   placeholder="Enter your full name"
-                  loading={isLoading}
+                  loading={isUserDetailsLoading}
                   isEditing={editingField === "name"}
                   draftValue={draftValue}
                   onDraftChange={setDraftValue}
@@ -219,35 +243,12 @@ export default function MyAccount() {
                   value={user?.email ?? "—"}
                   placeholder="Enter your email address"
                   inputType="email"
-                  loading={isLoading}
+                  loading={isUserDetailsLoading}
                   isEditing={editingField === "email"}
                   draftValue={draftValue}
                   onDraftChange={setDraftValue}
                   onEditClick={() =>
                     toggleEdit("email", user?.email ?? "")
-                  }
-                  onCancel={handleCancel}
-                />
-
-                <AccountFieldRow
-                  icon={
-                    <BuildingsIcon
-                      weight="duotone"
-                      className="size-4 text-muted-foreground"
-                    />
-                  }
-                  label="Team"
-                  value={teamName}
-                  placeholder="Enter team name"
-                  loading={isLoading}
-                  isEditing={false}
-                  draftValue={draftValue}
-                  onDraftChange={setDraftValue}
-                  onEditClick={() =>
-                    toggleEdit(
-                      "team",
-                      teamName === "—" ? "" : teamName
-                    )
                   }
                   onCancel={handleCancel}
                 />
@@ -263,7 +264,7 @@ export default function MyAccount() {
                   value="••••••••••••"
                   placeholder="Enter new password"
                   inputType="password"
-                  loading={isLoading}
+                  loading={isUserDetailsLoading}
                   isEditing={editingField === "password"}
                   draftValue={draftValue}
                   onDraftChange={setDraftValue}
@@ -277,7 +278,7 @@ export default function MyAccount() {
               <CardContent className="flex flex-col gap-3 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
                   <span>Account ID:</span>
-                  {isLoading ? (
+                  {isUserDetailsLoading ? (
                     <Skeleton className="h-3.5 w-36" />
                   ) : (
                     <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
@@ -290,7 +291,7 @@ export default function MyAccount() {
 
                 <div className="flex items-center gap-1.5">
                   <span>Last Updated:</span>
-                  {isLoading ? (
+                  {isUserDetailsLoading ? (
                     <Skeleton className="h-3.5 w-24" />
                   ) : (
                     <span className="font-medium text-foreground">
@@ -349,6 +350,7 @@ function AccountFieldRow({
   onDraftChange,
   onEditClick,
   onCancel,
+  isTeam = false
 }: {
   icon: React.ReactNode
   label: string
@@ -357,6 +359,7 @@ function AccountFieldRow({
   inputType?: string
   loading: boolean
   isEditing: boolean
+  isTeam?: boolean
   draftValue: string
   onDraftChange: (value: string) => void
   onEditClick: () => void
@@ -391,26 +394,28 @@ function AccountFieldRow({
           </div>
         </div>
 
-        <Button
-          variant={isEditing ? "secondary" : "outline"}
-          size="sm"
-          type="button"
-          disabled={loading}
-          onClick={onEditClick}
-          className="shrink-0 gap-1.5 text-xs"
-        >
-          {isEditing ? (
-            <>
-              <XIcon weight="bold" className="size-3.5" />
-              Close
-            </>
-          ) : (
-            <>
-              <PencilSimpleIcon weight="duotone" className="size-3.5" />
-              Edit
-            </>
-          )}
-        </Button>
+        {!isTeam && (
+          <Button
+            variant={isEditing ? "secondary" : "outline"}
+            size="sm"
+            type="button"
+            disabled={loading}
+            onClick={onEditClick}
+            className="shrink-0 gap-1.5 text-xs"
+          >
+            {isEditing ? (
+              <>
+                <XIcon weight="bold" className="size-3.5" />
+                Close
+              </>
+            ) : (
+              <>
+                <PencilSimpleIcon weight="duotone" className="size-3.5" />
+                Edit
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
       <div

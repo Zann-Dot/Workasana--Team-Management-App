@@ -99,7 +99,7 @@ export function useModifyUser(userId: string = "") {
     return useMutation({
         mutationFn: updateUserDetails,
         onSuccess: (data: any) => {
-            queryClient.invalidateQueries({ queryKey: ["user", userId] })
+            queryClient.invalidateQueries({ queryKey: ["user"] })
             toast.add({
                 title: data?.message,
                 id: "success",
