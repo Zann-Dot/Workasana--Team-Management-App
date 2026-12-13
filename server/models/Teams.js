@@ -9,6 +9,12 @@ const teamSchema = new mongoose.Schema({
         set: capitalizeEach
     },
     description: { type: String },
+    members: [
+        {
+            type: mongoose.Types.ObjectId,
+            ref: "Users",
+        }
+    ]
 }, { timestamps: true });
 const Teams = mongoose.model("Teams", teamSchema);
 export default Teams;
