@@ -34,7 +34,7 @@ export function useMutateTeam() {
             payload,
             teamId,
         }: {
-            payload: TeamPayload
+            payload: TeamPayload | Record<any, any>
             teamId?: string
         }) => mutateTeam(payload, teamId),
 

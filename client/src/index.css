@@ -17,6 +17,17 @@
   }
 }
 
+@keyframes spinner-ellipsis {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-0.4em);
+  }
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "IBM Plex Sans Variable", sans-serif;

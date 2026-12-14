@@ -36,17 +36,21 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetTasks } from "@/hooks/useTasks"
-import { useTeam } from "@/hooks/useTeams"
+import { useMutateTeam, useTeam } from "@/hooks/useTeams"
 import { useGetUsers, useGetUsersForTeam, type Users } from "@/hooks/useUser"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import TeamModal from "@/components/TeamModal"
 import {
   Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxValue,
 } from "@/components/ui/combobox"
 
 export default function TeamView() {
@@ -71,7 +75,11 @@ export default function TeamView() {
   const { searchParams } = useFilterParams(taskQueries)
   const param = new URLSearchParams(searchParams)
 
-  const { data: members, isLoading: isMembersLoading, isError: isMembersError } = useGetUsersForTeam(id)
+  const {
+    data: members,
+    isLoading: isMembersLoading,
+    isError: isMembersError,
+  } = useGetUsersForTeam(id)
   const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
   const {
     data: team,
@@ -305,12 +313,26 @@ function TeamMembersDisplay({
   open,
   onOpenChange,
   members,
-  isError
+  isError,
 }: TeamMembersDisplayProps) {
+  const [value, setValue] = useState<Users[]>([])
+
   const { data: users } = useGetUsers()
-  const nonMembers = users?.filter((u) => members?.includes(u))
+  const { mutate: modifyTeamMembers, isPending } = useMutateTeam()
+  const nonMembers = users?.filter((u) => !u.team || members?.includes(u))
+
   function formatName(name: string) {
     return name.replace(/\b\w/g, (char) => char.toUpperCase())
+  }
+
+  function handleTeamMembers() {
+    const payload = value.map((u) => u._id)
+    modifyTeamMembers(
+      { payload: { members: payload } },
+      {
+        onSuccess: () => setValue([]),
+      }
+    )
   }
 
   return (
@@ -320,14 +342,31 @@ function TeamMembersDisplay({
         showCloseButton
       >
         <DialogHeader>
-          Members List
-          <Combobox items={nonMembers}>
-            <ComboboxInput placeholder="Add a new member" />
-            <ComboboxContent>
+          Team Members List
+          <Combobox
+            multiple
+            items={nonMembers}
+            value={value}
+            onValueChange={setValue}
+            isItemEqualToValue={(item, selectedItem) =>
+              item._id === selectedItem._id
+            }
+            itemToStringLabel={(user: Users) => `${user.name} (${user.email})`}
+            itemToStringValue={(user: Users) => user._id}
+          >
+            <ComboboxChips>
+              <ComboboxValue>
+                {value.map((item) => (
+                  <ComboboxChip key={item._id}>{item.name}</ComboboxChip>
+                ))}
+              </ComboboxValue>
+              <ComboboxChipsInput placeholder="Add a new Member" />
+            </ComboboxChips>
+            <ComboboxContent align="center">
               <ComboboxEmpty>No members found.</ComboboxEmpty>
               <ComboboxList>
                 {(item: Users) => (
-                  <ComboboxItem key={item._id} value={item.name}>
+                  <ComboboxItem key={item._id} value={item}>
                     {item.name}
                     <Badge
                       variant={"secondary"}
@@ -342,12 +381,13 @@ function TeamMembersDisplay({
           </Combobox>
         </DialogHeader>
         <div className="flex flex-wrap gap-1.5">
-          {isError || (members && members?.length < 1) && (
-            <div className="flex my-3 text-primary/50 dark:text-blue-400/70 flex-col items-center w-full">
-              <UsersFourIcon size={26} />
-              Feels lonely here, add new member.
-            </div>
-          )}
+          {isError ||
+            (members && members?.length < 1 && (
+              <div className="my-3 flex w-full flex-col items-center text-primary/40 dark:text-blue-200/30">
+                <UsersFourIcon size={26} />
+                Feels lonely here, add new member.
+              </div>
+            ))}
           {members?.map((m) => {
             const member = formatName(m.name)
             return (
@@ -367,9 +407,34 @@ function TeamMembersDisplay({
           })}
         </div>
         <DialogFooter>
-          <Button>
-            <PlusIcon />
-            Add new member
+          <Button
+            onClick={handleTeamMembers}
+            disabled={value.length < 1 || isPending}
+          >
+            {!isPending ? (
+              <><PlusIcon /> Add new member</>
+            ) : (
+              <div className="inline-flex" role="status" aria-label="loading">
+                <span
+                  className="flex h-6 items-end justify-center"
+                  aria-hidden="true"
+                >
+                  <span className="pb-px">Loading</span>
+                  <span className="ms-0.5 inline-flex items-end gap-px pb-px">
+                    <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0s]">
+                      .
+                    </span>
+                    <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0.12s]">
+                      .
+                    </span>
+                    <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0.24s]">
+                      .
+                    </span>
+                  </span>
+                </span>
+                <span className="sr-only">Loading...</span>
+              </div>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
