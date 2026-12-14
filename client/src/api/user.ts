@@ -28,3 +28,6 @@ export const fetchUser = async (): Promise<Users> =>
 
 export const updateUserDetails = async (payload: Record<any, string>) =>
     api.put("/api/auth/user", payload)
+
+export const logout = async (): Promise<{ success: boolean, message: string }> =>
+    api.post("/api/auth/logout")

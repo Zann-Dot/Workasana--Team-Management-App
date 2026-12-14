@@ -4,6 +4,7 @@ import {
     getUsersForProject,
     getUsersForTeam,
     loginAuth,
+    logout,
     resetPassword,
     signup,
     updateUserDetails,
@@ -116,6 +117,26 @@ export function useModifyUser(userId: string = "") {
                 timeout: 2500,
                 priority: "high",
                 type: "error",
+            })
+        },
+    })
+}
+
+export function useLogout() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: logout,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["user"] })
+        },
+        onError: (err) => {
+            console.error(err.message)
+            toast.add({
+                title: "Something went wrong!",
+                type: "error",
+                id: "error",
+                timeout: 2500,
+                priority: "high",
             })
         },
     })
