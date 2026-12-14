@@ -10,7 +10,7 @@ const teamSchema = new mongoose.Schema({
     description: { type: String },
     members: [
         {
-            type: mongoose.Types.ObjectId,
+            type: mongoose.Schema.Types.ObjectId,
             ref: "Users",
         }
     ]
