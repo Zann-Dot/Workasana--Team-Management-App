@@ -33,6 +33,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useMain } from "@/context/mainContext"
 import { toast } from "@/components/ui/toast"
 import { useNavigate } from "react-router"
+import AlertDialog from "@/components/AlertDialog"
 
 type EditableField = "name" | "email" | "team" | "password"
 
@@ -85,6 +86,7 @@ export default function MyAccount() {
         logout(undefined, {
             onSuccess: (data) => {
                 localStorage.removeItem("isLoggedIn")
+                setIsDeleteOpen(!data.success)
                 setAlert({ open: data.success, type: "success", message: data.message })
                 setTimeout(() => {
                     // navigate("/")
@@ -95,6 +97,7 @@ export default function MyAccount() {
 
     return (
         <div className="flex min-h-[calc(100vh-4rem-81px)] flex-1 flex-col overflow-auto">
+            <AlertDialog />
             <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-5 backdrop-blur">
                 <div className="flex items-center gap-2">
                     <UserCircleIcon

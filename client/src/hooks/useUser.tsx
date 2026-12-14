@@ -126,9 +126,6 @@ export function useLogout() {
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: logout,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["user"] })
-        },
         onError: (err) => {
             console.error(err.message)
             toast.add({
