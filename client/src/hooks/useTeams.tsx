@@ -1,11 +1,13 @@
 import { getTeam, getTeams, mutateTeam } from "@/api/teams"
 import { toast } from "@/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { Users } from "./useUser"
 
 export interface Teams {
     _id: string
     name: string
     description?: string
+    members: Users[]
 }
 
 export interface TeamPayload {

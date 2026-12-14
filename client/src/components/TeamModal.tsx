@@ -13,6 +13,7 @@ import { BuildingsIcon } from "@phosphor-icons/react"
 import { cn } from "cn"
 import { useMutateTeam, type Teams } from "@/hooks/useTeams"
 import { Spinner } from "./ui/spinner"
+import { Toaster } from "./ui/toast"
 interface TeamModalProps {
     open: boolean
     team?: Teams
@@ -46,6 +47,7 @@ export default function TeamModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
+            <Toaster />
             <DialogContent
                 className="max-h-[90vh] scrollbar-none overflow-y-auto sm:max-w-lg"
                 showCloseButton

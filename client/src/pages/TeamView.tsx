@@ -52,6 +52,7 @@ import {
   ComboboxList,
   ComboboxValue,
 } from "@/components/ui/combobox"
+import { toast } from "@/components/ui/toast"
 
 export default function TeamView() {
   const { id } = useParams()
@@ -75,11 +76,6 @@ export default function TeamView() {
   const { searchParams } = useFilterParams(taskQueries)
   const param = new URLSearchParams(searchParams)
 
-  const {
-    data: members,
-    isLoading: isMembersLoading,
-    isError: isMembersError,
-  } = useGetUsersForTeam(id)
   const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
   const {
     data: team,
@@ -88,8 +84,8 @@ export default function TeamView() {
     isError,
   } = useTeam(id)
 
-  const memberCount = members?.length ?? 0
-  const previewMembers = members?.slice(0, 5) ?? []
+  const memberCount = team?.members?.length ?? 0
+  const previewMembers = team?.members?.slice(0, 5) ?? []
   const completedTask = data?.tasks?.filter(
     (t) => t.status === "completed"
   ).length
@@ -191,15 +187,14 @@ export default function TeamView() {
               )}
 
               <div className="flex shrink-0 flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                {isMembersLoading ? (
+                {isError ? (
                   <Skeleton className="h-6 w-24" />
                 ) : (
                   <div className="flex items-center gap-2">
                     <UsersIcon weight="duotone" className="size-4" />
                     <div className="flex -space-x-2">
                       {previewMembers.map((member) => {
-                        const initials = member.name
-                          .split(" ")
+                        const initials = member.name?.split(" ")
                           .map((s) => s.charAt(0).toUpperCase())
                           .slice(0, 2)
                           .join("")
@@ -261,8 +256,9 @@ export default function TeamView() {
       <TeamMembersDisplay
         open={isMembersOpen}
         onOpenChange={setIsMembersOpen}
-        members={members}
-        isError={isMembersError}
+        members={team?.members}
+        isError={isError}
+        teamId={id}
       />
 
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
@@ -305,6 +301,7 @@ export default function TeamView() {
 interface TeamMembersDisplayProps {
   open: boolean
   isError: boolean
+  teamId?: string
   members?: Users[]
   onOpenChange: (open: boolean) => void
 }
@@ -314,23 +311,27 @@ function TeamMembersDisplay({
   onOpenChange,
   members,
   isError,
+  teamId
 }: TeamMembersDisplayProps) {
   const [value, setValue] = useState<Users[]>([])
 
   const { data: users } = useGetUsers()
   const { mutate: modifyTeamMembers, isPending } = useMutateTeam()
-  const nonMembers = users?.filter((u) => !u.team || members?.includes(u))
+  const nonMembers = users?.filter((u) => !members?.includes(u))
 
   function formatName(name: string) {
-    return name.replace(/\b\w/g, (char) => char.toUpperCase())
+    return name?.replace(/\b\w/g, (char) => char.toUpperCase())
   }
 
   function handleTeamMembers() {
-    const payload = value.map((u) => u._id)
+    const membersIdArray = members?.map(m => m._id) ?? []
+    const payload = [...value.map((u) => u._id), ...membersIdArray]
     modifyTeamMembers(
-      { payload: { members: payload } },
+      { payload: { members: payload }, teamId },
       {
-        onSuccess: () => setValue([]),
+        onSuccess: () => {
+          setValue([]);
+        },
       }
     )
   }
