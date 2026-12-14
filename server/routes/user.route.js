@@ -47,19 +47,19 @@ userRouter.post(
          );
 
          res.cookie("sessionToken", token, {
-            maxAge: 168 * 3600000,
             secure: true,
             httpOnly: true,
             sameSite: "none",
             partitioned: true,
+            maxAge: 604800000,
          });
 
          res.cookie("isLoggedIn", "true", {
-            maxAge: 168 * 3600000,
             secure: true,
             httpOnly: false,
             sameSite: "none",
             partitioned: true,
+            maxAge: 604800000,
          });
 
          res.json({
@@ -157,6 +157,25 @@ userRouter.put("/auth/user", authenticateToken, async (req, res) => {
    } catch (error) {
       res.status(500).json({ error: error.message })
    }
+})
+
+userRouter.post("/auth/logout", async (req, res) => {
+   res.clearCookie("sessionToken", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+   });
+
+   res.clearCookie("isLoggedIn", {
+      httpOnly: false,
+      secure: true,
+      sameSite: "none",
+   });
+
+   res.status(200).json({
+      success: true,
+      message: "Logged out successfully!",
+   });
 })
 
 userRouter.put(
