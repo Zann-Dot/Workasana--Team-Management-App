@@ -164,6 +164,7 @@ userRouter.post("/auth/logout", async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: "none",
+      partitioned: true,
       expires: new Date(0)
    });
 
@@ -171,6 +172,7 @@ userRouter.post("/auth/logout", async (req, res) => {
       httpOnly: false,
       secure: true,
       sameSite: "none",
+      partitioned: true,
       expires: new Date(0)
    });
 
