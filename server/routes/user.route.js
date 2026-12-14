@@ -164,12 +164,14 @@ userRouter.post("/auth/logout", async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: "none",
+      maxAge: 0
    });
 
    res.clearCookie("isLoggedIn", {
       httpOnly: false,
       secure: true,
       sameSite: "none",
+      maxAge: 0
    });
 
    res.status(200).json({
