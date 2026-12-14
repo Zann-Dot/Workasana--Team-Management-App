@@ -89,7 +89,7 @@ export default function MyAccount() {
                 setIsDeleteOpen(!data.success)
                 setAlert({ open: data.success, type: "success", message: data.message })
                 setTimeout(() => {
-                    // navigate("/")
+                    navigate("/")
                 }, 1500)
             },
         })
