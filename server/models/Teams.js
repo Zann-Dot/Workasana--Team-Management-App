@@ -4,7 +4,6 @@ import { capitalizeEach } from "../utilis/capitalize.js";
 const teamSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true,
         unique: true,
         set: capitalizeEach
     },
