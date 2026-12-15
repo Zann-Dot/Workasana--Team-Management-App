@@ -38,6 +38,7 @@ import { useProjects } from "@/hooks/useProjects"
 import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Spinner } from "../ui/spinner"
 import { useGetUsersForTeam } from "@/hooks/useUser"
+import { useParams } from "react-router"
 
 const PRIORITY_OPTIONS = [
    {
@@ -109,6 +110,7 @@ export default function NewTaskModal({
    taskId,
    task,
 }: NewTaskModalProps) {
+   const { id } = useParams()
    const isEditMode = Boolean(taskId || task?._id)
    const { data: fetchedTask } = useTask(!task && open ? taskId : "")
    const taskData = task ?? fetchedTask
@@ -124,7 +126,7 @@ export default function NewTaskModal({
 
    const { mutate: mutateTask, isSuccess, isPending } = useMutateTask()
    const { data: teams } = useTeams()
-   const { data: team } = useTeam(teamId)
+   const { data: team } = useTeam(teamId || id)
    const { data } = useProjects()
    const projects = data?.projects
    const members = team?.members
@@ -252,7 +254,7 @@ export default function NewTaskModal({
                            />
                            <select
                               id="task-project"
-                              value={projectId ?? ""}
+                              value={(projectId || id) ?? ""}
                               required
                               onChange={(e) => setProjectId(e.target.value)}
                               className={cn(
@@ -290,7 +292,7 @@ export default function NewTaskModal({
                            />
                            <select
                               id="task-team"
-                              value={teamId ?? ""}
+                              value={(teamId || id) ?? ""}
                               required
                               onChange={(e) => setTeamId(e.target.value)}
                               className={cn(

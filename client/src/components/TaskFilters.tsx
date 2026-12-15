@@ -92,7 +92,6 @@ export default function TaskFilters({
    const TEAM_MEMBERS = data?.members
    const OWNER_FILTERS = PROJECT_MEMBERS || TEAM_MEMBERS
 
-   console.log(filters);
    const activeStatus = filters.status || "all"
    const activeTeam = filters.tId || "all"
    const activeProject = filters.pId || "all"
