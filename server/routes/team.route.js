@@ -74,7 +74,7 @@ teamRouter.get("/teams/members", async (req, res) => {
          {
             $project: {
                _id: 0,
-               member: { $arrayElemAt: ["$memberDoc.name", 0] },
+               member: { $arrayElemAt: ["$memberDoc._id", 0] },
                teams: 1,
             },
          },
