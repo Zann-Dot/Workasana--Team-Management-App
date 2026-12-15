@@ -13,6 +13,7 @@ import { useGetUsersForTeam, type Users } from "@/hooks/useUser"
 export interface OwnersMultiSelectProps {
    selected: string[]
    members?: Users[]
+   teamName?: string
    onChange: (ids: string[]) => void
 }
 
@@ -20,6 +21,7 @@ export default function OwnersMultiSelect({
    selected,
    onChange,
    members,
+   teamName
 }: OwnersMultiSelectProps) {
    const [openDropdown, setOpenDropdown] = useState(false)
 
@@ -140,7 +142,7 @@ export default function OwnersMultiSelect({
                                  <div className="flex flex-col text-left">
                                     <span className="text-foreground">{member.name}</span>
                                     <span className="text-[10px] text-muted-foreground">
-                                       {member.team.name}
+                                       {teamName}
                                     </span>
                                  </div>
                               </div>

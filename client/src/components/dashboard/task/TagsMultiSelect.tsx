@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { CheckIcon, PlusIcon, TagIcon, XIcon } from "@phosphor-icons/react"
 import { cn } from "cn"
-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -21,7 +20,6 @@ export interface TagsMultiSelectProps {
    presets?: string[]
 }
 
-/** Multi-select Tag UI with quick presets and custom tag input */
 export default function TagsMultiSelect({
    tags,
    onChange,
@@ -47,7 +45,6 @@ export default function TagsMultiSelect({
 
    return (
       <div className="space-y-2">
-         {/* Tag pills list */}
          <div className="flex flex-wrap items-center gap-1.5">
             {presets.map((preset) => {
                const active = tags.includes(preset)
@@ -59,7 +56,7 @@ export default function TagsMultiSelect({
                      className={cn(
                         "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all",
                         active
-                           ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
+                           ? "border-primary/40 bg-primary/10 text-primary dark:text-blue-500 shadow-xs"
                            : "border-border/60 bg-muted/30 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                      )}
                   >
@@ -74,7 +71,6 @@ export default function TagsMultiSelect({
                )
             })}
 
-            {/* Custom tags added that aren't in presets */}
             {tags
                .filter((t) => !presets.includes(t))
                .map((custom) => (
@@ -95,7 +91,6 @@ export default function TagsMultiSelect({
                ))}
          </div>
 
-         {/* Custom Tag Input */}
          <div className="flex items-center gap-2 pt-0.5">
             <div className="relative flex-1">
                <TagIcon

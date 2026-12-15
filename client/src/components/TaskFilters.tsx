@@ -28,7 +28,7 @@ import { Separator } from "@/components/ui/separator"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetUsersForProject, useGetUsersForTeam } from "@/hooks/useUser"
-import { useTeams } from "@/hooks/useTeams"
+import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Badge } from "./ui/badge"
 import { useProjects } from "@/hooks/useProjects"
 
@@ -85,10 +85,11 @@ export default function TaskFilters({
 }) {
    const { setFilters, resetFilter, filters } = useFilterParams(taskQueries)
    const { data: PROJECT_MEMBERS } = useGetUsersForProject(filters.pId)
-   const { data: TEAM_MEMBERS } = useGetUsersForTeam(filters.tId)
+   const { data: data } = useTeam(filters.tId)
    const { data: teams } = useTeams()
    const { data: projectsResponse } = useProjects(`tId=${filters.tId}`)
 
+   const TEAM_MEMBERS = data?.members
    const OWNER_FILTERS = PROJECT_MEMBERS || TEAM_MEMBERS
 
    const activeStatus = filters.status || "all"

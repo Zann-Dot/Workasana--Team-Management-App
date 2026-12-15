@@ -35,7 +35,7 @@ import {
 } from "@/hooks/useTasks"
 import { Toaster } from "../ui/toast"
 import { useProjects } from "@/hooks/useProjects"
-import { useTeams } from "@/hooks/useTeams"
+import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Spinner } from "../ui/spinner"
 import { useGetUsersForTeam } from "@/hooks/useUser"
 
@@ -124,9 +124,10 @@ export default function NewTaskModal({
 
    const { mutate: mutateTask, isSuccess, isPending } = useMutateTask()
    const { data: teams } = useTeams()
-   const { data: members } = useGetUsersForTeam(teamId)
+   const { data: team } = useTeam(teamId)
    const { data } = useProjects()
    const projects = data?.projects
+   const members = team?.members
 
    function reset() {
       setTaskName("")
@@ -327,6 +328,7 @@ export default function NewTaskModal({
                         </span>
                      </div>
                      <OwnersMultiSelect
+                        teamName={team?.name}
                         members={members}
                         selected={owners}
                         onChange={setOwners}

@@ -86,11 +86,13 @@ export default function TaskList({
    const [searchQuery, setSearchQuery] = useState("")
    const { filters, setFilters } = useFilterParams(taskQueries)
    useDebounce(searchQuery)
-   const { data, isError, isLoading, refetch, isPlaceholderData } = useGetTasks(
+   const { data, isError, isLoading, refetch, isPlaceholderData, isFetching } = useGetTasks(
       param.toString()
    )
    const { currentPage, tasks, totalPages } = (data as TaskResponse) || {}
    const prevPage = Number(filters.page)
+
+   const isTaskLoading = isLoading || isFetching
 
    return (
       <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -128,7 +130,7 @@ export default function TaskList({
          </CardHeader>
 
          <CardContent className="min-w-0 flex-1 p-0">
-            {isLoading ? (
+            {isTaskLoading ? (
                <TaskListSkeleton />
             ) : isError ? (
                <TaskListError refetch={refetch} />
