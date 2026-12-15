@@ -9,6 +9,7 @@ import {
   UsersFourIcon,
   UsersIcon,
   WarningIcon,
+  XIcon,
 } from "@phosphor-icons/react"
 import { Link, useParams } from "react-router"
 
@@ -52,7 +53,7 @@ import {
   ComboboxList,
   ComboboxValue,
 } from "@/components/ui/combobox"
-import { toast } from "@/components/ui/toast"
+import { toast, Toaster } from "@/components/ui/toast"
 
 export default function TeamView() {
   const { id } = useParams()
@@ -317,7 +318,8 @@ function TeamMembersDisplay({
 
   const { data: users } = useGetUsers()
   const { mutate: modifyTeamMembers, isPending } = useMutateTeam()
-  const nonMembers = users?.filter((u) => !members?.includes(u))
+  const membersValues = new Set(members?.map(m => m._id))
+  const nonMembers = users?.filter((u) => !membersValues.has(u._id))
 
   function formatName(name: string) {
     return name?.replace(/\b\w/g, (char) => char.toUpperCase())
@@ -331,114 +333,149 @@ function TeamMembersDisplay({
       {
         onSuccess: () => {
           setValue([]);
+          toast.add({
+            title: "Added new team member",
+            id: "success",
+            timeout: 2500,
+            type: "success",
+          })
         },
       }
     )
   }
 
+  function handleRemoveMember(id: string) {
+    const updatedMembers = (members ?? []).filter(m => m._id !== id)
+    const payload = updatedMembers.map(m => m._id)
+    modifyTeamMembers(
+      { payload: { members: payload }, teamId },
+      {
+        onSuccess: () => {
+          setValue([]);
+          toast.add({
+            title: "Removed team member",
+            id: "success",
+            timeout: 2500,
+            type: "success",
+          })
+        },
+      }
+    )
+
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="max-h-[90vh] scrollbar-none overflow-y-auto sm:max-w-lg"
-        showCloseButton
-      >
-        <DialogHeader>
-          Team Members List
-          <Combobox
-            multiple
-            items={nonMembers}
-            value={value}
-            onValueChange={setValue}
-            isItemEqualToValue={(item, selectedItem) =>
-              item._id === selectedItem._id
-            }
-            itemToStringLabel={(user: Users) => `${user.name} (${user.email})`}
-            itemToStringValue={(user: Users) => user._id}
-          >
-            <ComboboxChips>
-              <ComboboxValue>
-                {value.map((item) => (
-                  <ComboboxChip key={item._id}>{item.name}</ComboboxChip>
-                ))}
-              </ComboboxValue>
-              <ComboboxChipsInput placeholder="Add a new Member" />
-            </ComboboxChips>
-            <ComboboxContent align="center">
-              <ComboboxEmpty>No members found.</ComboboxEmpty>
-              <ComboboxList>
-                {(item: Users) => (
-                  <ComboboxItem key={item._id} value={item}>
-                    {item.name}
-                    <Badge
-                      variant={"secondary"}
-                      className="ms-1.5 text-xs text-muted-foreground"
-                    >
-                      {item.email}
-                    </Badge>
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </DialogHeader>
-        <div className="flex flex-wrap gap-1.5">
-          {isError ||
-            (members && members?.length < 1 && (
-              <div className="my-3 flex w-full flex-col items-center text-primary/40 dark:text-blue-200/30">
-                <UsersFourIcon size={26} />
-                Feels lonely here, add new member.
-              </div>
-            ))}
-          {members?.map((m) => {
-            const member = formatName(m.name)
-            return (
-              <div
-                key={m._id}
-                className="w-fit rounded-sm border border-border px-3 py-1"
-              >
-                {member}
-                <Badge
-                  variant={"secondary"}
-                  className="ms-1.5 text-xs text-muted-foreground"
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          className="max-h-[90vh] scrollbar-none overflow-y-auto sm:max-w-lg"
+          showCloseButton
+        >
+          <Toaster />
+          <DialogHeader>
+            Team Members List
+            <Combobox
+              multiple
+              items={nonMembers}
+              value={value}
+              onValueChange={setValue}
+              isItemEqualToValue={(item, selectedItem) =>
+                item._id === selectedItem._id
+              }
+              itemToStringLabel={(user: Users) => `${user.name} (${user.email})`}
+              itemToStringValue={(user: Users) => user._id}
+            >
+              <ComboboxChips>
+                <ComboboxValue>
+                  {value.map((item) => (
+                    <ComboboxChip key={item._id}>{item.name}</ComboboxChip>
+                  ))}
+                </ComboboxValue>
+                <ComboboxChipsInput placeholder="Add a new Member" />
+              </ComboboxChips>
+              <ComboboxContent align="center">
+                <ComboboxEmpty>No members found.</ComboboxEmpty>
+                <ComboboxList>
+                  {(item: Users) => (
+                    <ComboboxItem key={item._id} value={item}>
+                      {item.name}
+                      <Badge
+                        variant={"secondary"}
+                        className="ms-1.5 text-xs text-muted-foreground"
+                      >
+                        {item.email}
+                      </Badge>
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          </DialogHeader>
+          <div className="flex flex-wrap gap-1.5">
+            {isError ||
+              (members && members?.length < 1 && (
+                <div className="my-3 flex w-full flex-col items-center text-primary/40 dark:text-blue-200/30">
+                  <UsersFourIcon size={26} />
+                  Feels lonely here, add new member.
+                </div>
+              ))}
+            {members?.map((m) => {
+              const member = formatName(m.name)
+              return (
+                <div
+                  key={m._id}
+                  className="w-fit rounded-sm border border-border p-1"
                 >
-                  {m.email}
-                </Badge>
-              </div>
-            )
-          })}
-        </div>
-        <DialogFooter>
-          <Button
-            onClick={handleTeamMembers}
-            disabled={value.length < 1 || isPending}
-          >
-            {!isPending ? (
-              <><PlusIcon /> Add new member</>
-            ) : (
-              <div className="inline-flex" role="status" aria-label="loading">
-                <span
-                  className="flex h-6 items-end justify-center"
-                  aria-hidden="true"
-                >
-                  <span className="pb-px">Loading</span>
-                  <span className="ms-0.5 inline-flex items-end gap-px pb-px">
-                    <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0s]">
-                      .
-                    </span>
-                    <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0.12s]">
-                      .
-                    </span>
-                    <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0.24s]">
-                      .
+                  <div className="flex justify-between items-center">
+                    <div className="ps-1">{member}</div>
+                    <Button variant={"ghost"} size={"xs"} onClick={() => handleRemoveMember(m._id)}>
+                      <XIcon />
+                    </Button>
+                  </div>
+                  <Badge
+                    variant={"secondary"}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {m.email}
+                  </Badge>
+
+                </div>
+              )
+            })}
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={handleTeamMembers}
+              disabled={value.length < 1 || isPending}
+            >
+              {!isPending ? (
+                <><PlusIcon /> Add new member</>
+              ) : (
+                <div className="inline-flex" role="status" aria-label="loading">
+                  <span
+                    className="flex h-6 items-end justify-center"
+                    aria-hidden="true"
+                  >
+                    <span className="pb-px">Loading</span>
+                    <span className="ms-0.5 inline-flex items-end gap-px pb-px">
+                      <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0s]">
+                        .
+                      </span>
+                      <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0.12s]">
+                        .
+                      </span>
+                      <span className="inline-block animate-[spinner-ellipsis_1s_ease-in-out_infinite_0.24s]">
+                        .
+                      </span>
                     </span>
                   </span>
-                </span>
-                <span className="sr-only">Loading...</span>
-              </div>
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                  <span className="sr-only">Loading...</span>
+                </div>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

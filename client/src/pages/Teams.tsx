@@ -18,7 +18,7 @@ import {
    CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useTeams, type Teams as TeamType } from "@/hooks/useTeams"
+import { useTeam, useTeams, type Teams as TeamType } from "@/hooks/useTeams"
 import { useGetUsersForTeam } from "@/hooks/useUser"
 import { useState } from "react"
 import TeamModal from "@/components/TeamModal"
@@ -101,7 +101,7 @@ export default function Teams() {
                ) : (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                      {teams.map((team) => (
-                        <TeamCard key={team._id} team={team} />
+                        <TeamCard key={team._id} teamId={team?._id} />
                      ))}
                   </div>
                )}
@@ -111,13 +111,13 @@ export default function Teams() {
    )
 }
 
-function TeamCard({ team }: { team: TeamType }) {
-   const { data: members, isLoading } = useGetUsersForTeam(team._id)
-   const memberCount = members?.length ?? 0
-   const previewMembers = members?.slice(0, 4) ?? []
+function TeamCard({ teamId }: { teamId?: string }) {
+   const { data: team, isLoading } = useTeam(teamId)
+   const memberCount = team?.members?.length ?? 0
+   const previewMembers = team?.members?.slice(0, 4) ?? []
 
    return (
-      <Link to={`/teams/${team._id}`} className="group block">
+      <Link to={`/teams/${teamId}`} className="group block">
          <Card className="h-full transition-all duration-150 hover:border-primary/40 hover:shadow-md">
             <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
                <div className="flex items-center gap-3">
@@ -129,7 +129,7 @@ function TeamCard({ team }: { team: TeamType }) {
                   </div>
                   <div className="flex flex-col gap-0.5">
                      <CardTitle className="text-base transition-colors group-hover:text-primary dark:group-hover:text-blue-400">
-                        {team.name}
+                        {team?.name}
                      </CardTitle>
                      <CardDescription className="text-xs">
                         View team details &amp; members
@@ -166,11 +166,11 @@ function TeamCard({ team }: { team: TeamType }) {
                ) : (
                   <div className="flex items-center -space-x-2">
                      {previewMembers.map((member) => {
-                        const initials = member.name
-                           .split(" ")
+                        const initials = member?.name?.split(" ")
                            .map((part) => part.charAt(0).toUpperCase())
                            .slice(0, 2)
                            .join("")
+
                         return (
                            <Avatar
                               key={member._id}
