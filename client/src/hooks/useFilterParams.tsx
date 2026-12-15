@@ -32,17 +32,27 @@ export function useFilterParams<T extends Record<string, string | undefined>>(
                     next.set(String(key), value)
                     changed = true
                 }
-
-                if (changed) setSearchParams(next, { replace: true })
             })
+
+        if (changed) setSearchParams(next, { replace: true })
     }, [setSearchParams, filters, searchParams])
 
     const setFilters = useCallback(
-        (key: string, value: string | undefined) => {
+        (
+            keyOrUpdates: string | Record<string, string | undefined>,
+            value?: string | undefined
+        ) => {
             setSearchParams((prev) => {
                 const next = new URLSearchParams(prev)
-                if (!value || value === "all") next.delete(String(key))
-                else next.set(String(key), value)
+                const updates =
+                    typeof keyOrUpdates === "string"
+                        ? { [keyOrUpdates]: value }
+                        : keyOrUpdates
+
+                Object.entries(updates).forEach(([k, v]) => {
+                    if (!v || v === "all") next.delete(k)
+                    else next.set(k, v)
+                })
                 return next
             })
         },

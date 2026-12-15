@@ -59,13 +59,13 @@ const SORT_OPTIONS = [
       option: "ttc",
       value: "asc",
       label: "Time to Complete — Shortest",
-      dir: "up",
+      dir: "down",
    },
    {
       option: "ttc",
       value: "desc",
       label: "Time to Complete — Farthest",
-      dir: "down",
+      dir: "up",
    },
 ]
 
@@ -92,6 +92,7 @@ export default function TaskFilters({
    const TEAM_MEMBERS = data?.members
    const OWNER_FILTERS = PROJECT_MEMBERS || TEAM_MEMBERS
 
+   console.log(filters);
    const activeStatus = filters.status || "all"
    const activeTeam = filters.tId || "all"
    const activeProject = filters.pId || "all"
@@ -100,8 +101,9 @@ export default function TaskFilters({
    const activeSort = filters.priority
       ? `priority:${filters.priority}`
       : filters.ttc
-         ? `timeToComplete:${filters.ttc}`
+         ? `ttc:${filters.ttc}`
          : "all"
+
 
    const selectedStatusLabel =
       STATUS_FILTERS.find((s) => s.value === activeStatus)?.label ?? "All Statuses"
@@ -129,17 +131,14 @@ export default function TaskFilters({
 
    const handleSortChange = (val: string | null) => {
       if (!val || val === "all") {
-         setFilters("priority", "all")
-         setFilters("ttc", "all")
+         setFilters({ priority: "all", ttc: "all" })
          return
       }
       const [option, dir] = val.split(":")
       if (option === "priority") {
-         setFilters("ttc", "all")
-         setFilters("priority", dir)
+         setFilters({ ttc: "all", priority: dir })
       } else {
-         setFilters("priority", "all")
-         setFilters("ttc", dir)
+         setFilters({ priority: "all", ttc: dir })
       }
    }
 
