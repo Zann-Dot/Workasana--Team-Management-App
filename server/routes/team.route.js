@@ -51,6 +51,44 @@ teamRouter.get("/teams", async (req, res) => {
    }
 })
 
+teamRouter.get("/teams/members", async (req, res) => {
+   try {
+      const result = await Teams.aggregate([
+         {
+            $unwind: "$members",
+         },
+         {
+            $group: {
+               _id: "$members",
+               teams: { $addToSet: "$name" },
+            },
+         },
+         {
+            $lookup: {
+               from: "users",
+               localField: "_id",
+               foreignField: "_id",
+               as: "memberDoc",
+            },
+         },
+         {
+            $project: {
+               _id: 0,
+               member: { $arrayElemAt: ["$memberDoc.name", 0] },
+               teams: 1,
+            },
+         },
+         {
+            $sort: { member: 1 },
+         },
+      ]);
+
+      res.json(result);
+   } catch (error) {
+      res.status(500).json({ error: error.message });
+   }
+});
+
 teamRouter.get("/teams/:teamId", async (req, res) => {
    try {
       const team = await Teams.findById(req.params.teamId).populate("members").lean()
@@ -59,7 +97,6 @@ teamRouter.get("/teams/:teamId", async (req, res) => {
       res.json(team)
    } catch (error) {
       res.status(500).json({ error: error.message })
-
    }
 })
 export default teamRouter;
