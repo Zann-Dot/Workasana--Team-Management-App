@@ -8,3 +8,6 @@ export const getTeam = async (teamId?: string): Promise<Teams> =>
 
 export const mutateTeam = async (payload: TeamPayload | Record<any, any>, teamId?: string) =>
     api.post(`/api/teams${teamId ? `?teamId=${teamId}` : ""}`, payload)
+
+export const fetchTeamMembers = async (): Promise<{ member: string, teams: string[] }[]> =>
+    api.get("/api/teams/members")

@@ -1,4 +1,4 @@
-import { getTeam, getTeams, mutateTeam } from "@/api/teams"
+import { fetchTeamMembers, getTeam, getTeams, mutateTeam } from "@/api/teams"
 import { toast } from "@/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Users } from "./useUser"
@@ -61,5 +61,12 @@ export function useMutateTeam() {
                 type: "error",
             })
         },
+    })
+}
+
+export function useTeamMembers() {
+    return useQuery({
+        queryKey: ["teamMembers"],
+        queryFn: fetchTeamMembers
     })
 }
