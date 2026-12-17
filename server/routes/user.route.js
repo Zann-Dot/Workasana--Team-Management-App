@@ -94,7 +94,7 @@ userRouter.get("/users", async (req, res) => {
 
 userRouter.put("/auth/user", authenticateToken, async (req, res) => {
    try {
-      const { name, email, password, team } = req.body;
+      const { name, email, password, role, team } = req.body;
       const updates = {};
 
       if (name !== undefined) {
@@ -107,6 +107,10 @@ userRouter.put("/auth/user", authenticateToken, async (req, res) => {
 
       if (email !== undefined) {
          updates.email = email;
+      }
+
+      if (role !== undefined) {
+         updates.role = role;
       }
 
       if (password !== undefined) {
@@ -129,7 +133,7 @@ userRouter.put("/auth/user", authenticateToken, async (req, res) => {
       if (Object.keys(updates).length === 0) {
          return res.status(400).json({
             success: false,
-            error: "Provide at least one field to update (name, email, or password)."
+            error: "Provide at least one field to update (role, name, email, or password)."
          });
       }
 
