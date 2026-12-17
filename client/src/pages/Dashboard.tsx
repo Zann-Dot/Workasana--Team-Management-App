@@ -76,7 +76,7 @@ export default function Dashboard() {
               <CardHeader className="border-b pb-4">
                 <CardTitle className="text-base">Overdue Tasks</CardTitle>
                 <CardDescription>
-                  {overdues && overdues?.length < 1 ? "Everything Sorted" : "Needs Attention!"}
+                  {(overdues ?? []).length < 1 ? "Everything Sorted" : "Needs Attention!"}
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-4">
@@ -94,6 +94,7 @@ export default function Dashboard() {
                   </ul>
                 ) : (
                   <ul className="space-y-3">
+                    {((overdues ?? []).length < 1) && (<li className="text-xs">No Overdue Tasks</li>)}
                     {overdues?.map((o) => (
                       <li key={o._id}>
                         <Link to={`/tasks/${o._id}`} className="flex items-center justify-between gap-2.5 hover:text-primary transition-all">

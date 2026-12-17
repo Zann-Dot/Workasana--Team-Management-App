@@ -71,7 +71,6 @@ export default function BarChart({ data }: BarChartProps) {
                 beginAtZero: true,
                 title: {
                     display: true,
-                    text: 'Task',
                     font: {
                         size: 14
                     },

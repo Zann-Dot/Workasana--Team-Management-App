@@ -42,6 +42,34 @@ ChartJS.register(
    ArcElement
 )
 
+export function WeeklyTasksPieChart({ lastWeek, pieData }: {
+   lastWeek?: {
+      date: string;
+      count: number;
+   }[] | undefined,
+   pieData: ChartData<"pie", number[] | undefined>
+}) {
+   const totalCompleted = (lastWeek ?? []).reduce(
+      (sum, item) => sum + (item.count ?? 0),
+      0
+   );
+
+   if (totalCompleted <= 0) {
+      return (
+         <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center">
+            <p className="text-sm font-medium text-foreground">
+               No completed tasks in this period
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+               Completed task counts will appear here once tasks are finished.
+            </p>
+         </div>
+      );
+   }
+
+   return <PieChart data={pieData} />;
+}
+
 export default function Reports() {
    const {
       data: lastWeek,
@@ -115,7 +143,7 @@ export default function Reports() {
       labels: ["Task Pending Count", "Total Days Pending"],
       datasets: [
          {
-            label: "#",
+            label: "Count",
             data: [
                pendingReport?.pendingTasksCount,
                pendingReport?.totalDaysPending,
@@ -143,19 +171,20 @@ export default function Reports() {
       ],
    }
 
+   const nonZeroCount = (lastWeek ?? []).filter((v) => v.count > 0).length;
    const pieData: ChartData<"pie", number[] | undefined> = {
       labels: lastWeek?.map((dp) => dp.date),
       datasets: [
          {
             label: "Task completed",
-            data: lastWeek?.map((dp) => dp.count),
+            data: lastWeek?.map(dp => dp.count),
             backgroundColor: colorCode.map((hex, i) => {
                const INACTIVE_COLOR = "#A8B1C3"
                const count = lastWeek?.[i]?.count ?? 0
                return count > 0 ? hex : INACTIVE_COLOR
             }),
             borderWidth: 0,
-            spacing: 2,
+            spacing: nonZeroCount > 1 ? 2 : 0,
             spacingMode: "parallel",
             hoverOffset: 10,
          },
@@ -168,7 +197,7 @@ export default function Reports() {
          title: "Completed Work Last Week",
          subTitle: "Share of closed tasks across the past seven days",
          badge: "Pie Chart",
-         component: <PieChart data={pieData} />,
+         component: <WeeklyTasksPieChart lastWeek={lastWeek} pieData={pieData} />,
          isError: isLastWeekError,
          isLoading: isLastWeekLoading,
          error: "No last week data available.",
