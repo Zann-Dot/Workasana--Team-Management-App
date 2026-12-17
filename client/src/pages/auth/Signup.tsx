@@ -1,9 +1,9 @@
-import { useState, type ChangeEvent } from "react"
 import {
    ArrowRightIcon,
    CheckCircleIcon,
    EnvelopeSimpleIcon,
    SparkleIcon,
+   UserCircleGearIcon,
    UserIcon,
    WarningCircleIcon,
 } from "@phosphor-icons/react"
@@ -29,10 +29,13 @@ export default function SignupPage() {
       isNameInvalid,
       isEmailInvalid,
       isPasswordInvalid,
+      isRoleInvalid,
       setAlert,
    } = useMain()
    const { mutate: signup } = useSignup()
    const navigate = useNavigate()
+
+
 
    function handleSubmit() {
       if (!errorMessage.email && !errorMessage.password && !errorMessage.name) {
@@ -41,11 +44,13 @@ export default function SignupPage() {
       const name = validateField("name", form.name)
       const email = validateField("email", form.email)
       const password = validateField("password", form.password)
+      const role = validateField("role", form.role)
 
       setError({
          name,
          email,
          password,
+         role
       })
       const payload = form
       signup(payload, {
@@ -131,6 +136,26 @@ export default function SignupPage() {
                            </div>
                         </Field>
 
+                        <Field data-invalid={isRoleInvalid}>
+                           <Label htmlFor="role">Enter Your Role</Label>
+                           <div className="relative">
+                              <UserCircleGearIcon
+                                 weight="duotone"
+                                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                              />
+                              <Input
+                                 id="role"
+                                 type="role"
+                                 name="role"
+                                 placeholder="Dev"
+                                 className="pl-9"
+                                 value={form.role ?? ""}
+                                 onChange={handleChange}
+                                 aria-invalid={isRoleInvalid}
+                              />
+                           </div>
+                        </Field>
+
                         <PasswordFields />
 
                         <Button
@@ -165,6 +190,14 @@ export default function SignupPage() {
                         <WarningCircleIcon weight="bold" size={16} />
                         <p className="col-span-29 px-2 font-medium text-wrap">
                            {errorMessage.password}
+                        </p>
+                     </div>
+                  )}
+                  {isRoleInvalid && (
+                     <div className="mb-0 grid grid-cols-30 items-center text-destructive">
+                        <WarningCircleIcon weight="bold" size={16} />
+                        <p className="col-span-29 px-2 font-medium text-wrap">
+                           {errorMessage.role}
                         </p>
                      </div>
                   )}

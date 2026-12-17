@@ -11,6 +11,7 @@ type ValidateFieldType =
     | "Please enter a valid email address"
     | "Name is required"
     | "Password is required"
+    | "Role is required"
     | undefined
 
 type setState<T> = Dispatch<SetStateAction<T>>
@@ -19,12 +20,15 @@ interface ErrorType {
     name?: string
     email?: string
     password?: string
+    role?: string
 }
 
 interface FormType {
     name?: string
     email: string
     password: string
+    team?: string
+    role?: string
 }
 
 interface AlertType {
@@ -49,6 +53,7 @@ interface ContextType {
     isNameInvalid: boolean
     isEmailInvalid: boolean
     isPasswordInvalid: boolean
+    isRoleInvalid: boolean
 }
 
 const Context = createContext<ContextType | null>(null)
@@ -68,11 +73,13 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
         name: "",
         email: "",
         password: "",
+        role: ""
     })
     const [error, setError] = useState<ErrorType>({
         name: "",
         email: "",
         password: "",
+        role: ""
     })
 
     function resetAuthStates() {
@@ -96,15 +103,17 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
                 return "Please enter a valid email address"
         } else if (name === "password") {
             if (!value?.trim()) return "Password is required"
-        } else {
+        } else if (name === "name") {
             if (!value?.trim()) return "Name is required"
+        } else {
+            if (!value?.trim()) return "Role is required"
         }
     }
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const { value, name } = e.target
         setForm((prev) => ({ ...prev, [name]: value }))
-        if (error.email || error.password || error.name) {
+        if (error.email || error.password || error.name || error.role) {
             const message = validateField(name, value)
             setError((prev) => ({ ...prev, [name]: message ?? "" }))
         }
@@ -113,6 +122,7 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
     const isNameInvalid = Boolean(error.name)
     const isEmailInvalid = Boolean(error.email)
     const isPasswordInvalid = Boolean(error.password)
+    const isRoleInvalid = Boolean(error.role)
 
     const provider = {
         validateField,
@@ -124,6 +134,7 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
         isNameInvalid,
         isEmailInvalid,
         isPasswordInvalid,
+        isRoleInvalid,
         alert,
         setAlert,
         resetAuthStates,

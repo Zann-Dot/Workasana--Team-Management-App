@@ -21,7 +21,8 @@ export type Signup = {
     name?: string
     email: string
     password: string
-    team: string
+    team?: string
+    role?: string
 }
 
 export interface Users {
@@ -29,6 +30,7 @@ export interface Users {
     name: string
     email: string
     team: Teams
+    role: string
     password: string
     createdAt: string
     updatedAt: string
