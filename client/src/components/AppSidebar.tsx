@@ -35,7 +35,7 @@ export default function AppSidebar() {
                <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{user?.name}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                     {user?.team?.name}
+                     {user?.role}
                   </p>
                </div>
             </NavLink>

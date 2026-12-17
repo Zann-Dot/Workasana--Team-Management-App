@@ -7,6 +7,7 @@ import {
    LockKeyIcon,
    PencilSimpleIcon,
    SignOutIcon,
+   UserCircleGearIcon,
    UserCircleIcon,
    UserIcon,
    WarningIcon,
@@ -14,7 +15,6 @@ import {
 } from "@phosphor-icons/react"
 import { cn } from "cn"
 import { format } from "date-fns"
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -38,12 +38,11 @@ import {
    DialogTitle,
 } from "@/components/ui/dialog"
 import { useMain } from "@/context/mainContext"
-import { toast } from "@/components/ui/toast"
 import { useNavigate } from "react-router"
 import AlertDialog from "@/components/AlertDialog"
 import { useTeamMembers } from "@/hooks/useTeams"
 
-type EditableField = "name" | "email" | "team" | "password"
+type EditableField = "name" | "email" | "team" | "password" | "role"
 
 function getInitials(name?: string): string {
    if (!name) return "U"
@@ -176,7 +175,7 @@ export default function MyAccount() {
                                           {user?.name}
                                        </h2>
                                        <Badge variant="secondary" className="text-[10px]">
-                                          {teamName}
+                                          {user?.role}
                                        </Badge>
                                     </div>
                                     <p className="text-xs text-muted-foreground">
@@ -242,6 +241,25 @@ export default function MyAccount() {
                            draftValue={draftValue}
                            onDraftChange={setDraftValue}
                            onEditClick={() => toggleEdit("name", user?.name ?? "")}
+                           onCancel={handleCancel}
+                        />
+
+                        <AccountFieldRow
+                           icon={
+                              <UserCircleGearIcon
+                                 weight="duotone"
+                                 className="size-4 text-muted-foreground"
+                              />
+                           }
+                           label="Role"
+                           inputType="role"
+                           value={user?.role ?? "—"}
+                           placeholder="Enter your role"
+                           loading={isUserDetailsLoading}
+                           isEditing={editingField === "role"}
+                           draftValue={draftValue}
+                           onDraftChange={setDraftValue}
+                           onEditClick={() => toggleEdit("role", user?.role ?? "")}
                            onCancel={handleCancel}
                         />
 
