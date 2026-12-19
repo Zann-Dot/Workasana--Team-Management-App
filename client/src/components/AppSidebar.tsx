@@ -12,10 +12,10 @@ import { useGetUser } from "@/hooks/useUser"
 
 const NAV_ITEMS = [
    { icon: HouseSimpleIcon, label: "Overview", id: "dashboard" },
+   { icon: CheckSquareOffsetIcon, label: "Tasks", id: "tasks" },
    { icon: FolderSimpleIcon, label: "Projects", id: "projects" },
    { icon: UsersThreeIcon, label: "Teams", id: "teams" },
    { icon: ChartBarIcon, label: "Reports", id: "reports" },
-   { icon: CheckSquareOffsetIcon, label: "Tasks", id: "tasks" },
 ]
 
 export default function AppSidebar() {

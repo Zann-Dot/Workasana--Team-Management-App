@@ -76,14 +76,22 @@ const STATUS_DOT: Record<string, string> = {
    blocked: "bg-destructive",
 }
 
-export default function TaskFilters({
-   taskQueries,
-   view
-}: {
-   taskQueries: TaskQueriesType,
+interface TaskFiltersProps {
    view: "PROJECTS" | "TEAMS" | "TASKS"
-}) {
-   const { setFilters, resetFilter, filters } = useFilterParams(taskQueries)
+   setFilters: (
+      keyOrUpdates: string | Record<string, string | undefined>,
+      value?: string | undefined
+   ) => void
+   filters: TaskQueriesType
+   resetFilter: () => void
+}
+
+export default function TaskFilters({
+   view,
+   setFilters,
+   filters,
+   resetFilter,
+}: TaskFiltersProps) {
    const { data: PROJECT_MEMBERS } = useGetUsersForProject(filters.pId)
    const { data: data } = useTeam(filters.tId)
    const { data: ALL_USERS } = useGetUsers()
@@ -111,9 +119,9 @@ export default function TaskFilters({
          ? `ttc:${filters.ttc}`
          : "all"
 
-
    const selectedStatusLabel =
-      STATUS_FILTERS.find((s) => s.value === activeStatus)?.label ?? "All Statuses"
+      STATUS_FILTERS.find((s) => s.value === activeStatus)?.label ??
+      "All Statuses"
 
    const selectedTeamLabel =
       activeTeam === "all"
@@ -123,12 +131,14 @@ export default function TaskFilters({
    const selectedProjectLabel =
       activeProject === "all"
          ? "All Projects"
-         : (projectsResponse?.projects?.find((p) => p._id === activeProject)?.name ?? "All Projects")
+         : (projectsResponse?.projects?.find((p) => p._id === activeProject)
+            ?.name ?? "All Projects")
 
    const selectedOwnerLabel =
       activeOwner === "all"
          ? "All Owners"
-         : (OWNER_FILTERS?.find((o) => o._id === activeOwner)?.name ?? "All Owners")
+         : (OWNER_FILTERS?.find((o) => o._id === activeOwner)?.name ??
+            "All Owners")
 
    const selectedSortLabel =
       activeSort === "all"
@@ -187,7 +197,10 @@ export default function TaskFilters({
                               />
                            ) : (
                               <span
-                                 className={cn("size-2 rounded-full", STATUS_DOT[sf.value])}
+                                 className={cn(
+                                    "size-2 rounded-full",
+                                    STATUS_DOT[sf.value]
+                                 )}
                               />
                            )}
                            {sf.label}

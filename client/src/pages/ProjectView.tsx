@@ -91,7 +91,8 @@ export default function ProjectView() {
       ttc: undefined as string | undefined,
    }
 
-   const { searchParams } = useFilterParams(taskQueries)
+   const { searchParams, setFilters, resetFilter, filters } =
+      useFilterParams(taskQueries)
    const param = new URLSearchParams(searchParams)
 
    const {
@@ -257,12 +258,18 @@ export default function ProjectView() {
          )}
 
          <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
-            <TaskFilters taskQueries={taskQueries} view="PROJECTS" />
+            <TaskFilters
+               setFilters={setFilters}
+               resetFilter={resetFilter}
+               filters={filters}
+               view="PROJECTS"
+            />
 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                <TaskList
                   setTaskModalOpen={setTaskModalOpen}
-                  taskQueries={taskQueries}
+                  filters={filters}
+                  setFilters={setFilters}
                   param={param}
                />
             </div>

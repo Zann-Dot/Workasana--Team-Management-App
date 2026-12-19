@@ -74,7 +74,7 @@ export default function TeamView() {
     ttc: undefined as string | undefined,
   }
 
-  const { searchParams } = useFilterParams(taskQueries)
+  const { searchParams, resetFilter, setFilters, filters } = useFilterParams(taskQueries)
   const param = new URLSearchParams(searchParams)
 
   const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
@@ -234,12 +234,18 @@ export default function TeamView() {
       )}
 
       <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:items-start">
-        <TaskFilters taskQueries={taskQueries} view="TEAMS" />
+        <TaskFilters
+          setFilters={setFilters}
+          resetFilter={resetFilter}
+          filters={filters}
+          view="TEAMS"
+        />
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <TaskList
             setTaskModalOpen={setTaskModalOpen}
-            taskQueries={taskQueries}
+            filters={filters}
+            setFilters={setFilters}
             param={param}
           />
         </div>

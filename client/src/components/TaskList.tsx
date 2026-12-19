@@ -73,22 +73,25 @@ const PRIORITY_DOT: Record<string, string> = {
 
 interface TaskListProps {
    projectId?: string
-   taskQueries: TaskQueriesType
+   filters: TaskQueriesType
+   setFilters: (
+      keyOrUpdates: string | Record<string, string | undefined>,
+      value?: string | undefined
+   ) => void
    param: URLSearchParams
    setTaskModalOpen: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export default function TaskList({
-   taskQueries,
+   filters,
+   setFilters,
    param,
    setTaskModalOpen,
 }: TaskListProps) {
    const [searchQuery, setSearchQuery] = useState("")
-   const { filters, setFilters } = useFilterParams(taskQueries)
    useDebounce(searchQuery)
-   const { data, isError, isLoading, refetch, isPlaceholderData, isFetching } = useGetTasks(
-      param.toString()
-   )
+   const { data, isError, isLoading, refetch, isPlaceholderData, isFetching } =
+      useGetTasks(param.toString())
    const { currentPage, tasks, totalPages } = (data as TaskResponse) || {}
    const prevPage = Number(filters.page)
 
