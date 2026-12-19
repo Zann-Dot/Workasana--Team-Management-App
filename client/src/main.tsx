@@ -11,8 +11,10 @@ import { ContextProvider } from "./context/mainContext.tsx"
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60
-    }
+      staleTime: 1000 * 120,
+      retry: 1,
+      refetchOnWindowFocus: false
+    },
   }
 })
 createRoot(document.getElementById("root")!).render(
