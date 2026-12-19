@@ -1,7 +1,7 @@
 import {
    ChartBarIcon,
+   CheckSquareOffsetIcon,
    FolderSimpleIcon,
-   GearSixIcon,
    HouseSimpleIcon,
    UserCircleIcon,
    UsersThreeIcon,
@@ -15,7 +15,7 @@ const NAV_ITEMS = [
    { icon: FolderSimpleIcon, label: "Projects", id: "projects" },
    { icon: UsersThreeIcon, label: "Teams", id: "teams" },
    { icon: ChartBarIcon, label: "Reports", id: "reports" },
-   { icon: GearSixIcon, label: "Settings", id: "settings" },
+   { icon: CheckSquareOffsetIcon, label: "Tasks", id: "tasks" },
 ]
 
 export default function AppSidebar() {

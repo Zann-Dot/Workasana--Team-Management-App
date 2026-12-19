@@ -27,7 +27,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { useFilterParams } from "@/hooks/useFilterParams"
-import { useGetUsersForProject, useGetUsersForTeam } from "@/hooks/useUser"
+import { useGetUsers, useGetUsersForProject, useGetUsersForTeam } from "@/hooks/useUser"
 import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Badge } from "./ui/badge"
 import { useProjects } from "@/hooks/useProjects"
@@ -81,16 +81,24 @@ export default function TaskFilters({
    view
 }: {
    taskQueries: TaskQueriesType,
-   view: "PROJECTS" | "TEAMS"
+   view: "PROJECTS" | "TEAMS" | "TASKS"
 }) {
    const { setFilters, resetFilter, filters } = useFilterParams(taskQueries)
    const { data: PROJECT_MEMBERS } = useGetUsersForProject(filters.pId)
    const { data: data } = useTeam(filters.tId)
+   const { data: ALL_USERS } = useGetUsers()
    const { data: teams } = useTeams()
-   const { data: projectsResponse } = useProjects(`tId=${filters.tId}`)
+   const { data: projectsResponse } = useProjects(
+      filters.tId ? `tId=${filters.tId}` : ""
+   )
 
    const TEAM_MEMBERS = data?.members
-   const OWNER_FILTERS = PROJECT_MEMBERS || TEAM_MEMBERS
+   const OWNER_FILTERS =
+      view === "TASKS"
+         ? ALL_USERS
+         : view === "TEAMS"
+            ? TEAM_MEMBERS
+            : PROJECT_MEMBERS
 
    const activeStatus = filters.status || "all"
    const activeTeam = filters.tId || "all"
@@ -189,7 +197,7 @@ export default function TaskFilters({
                </Select>
             </FilterSection>
 
-            {view === "TEAMS" && (
+            {(view === "TEAMS" || view === "TASKS") && (
                <FilterSection label="Projects">
                   <Select
                      value={activeProject}
@@ -217,7 +225,7 @@ export default function TaskFilters({
                </FilterSection>
             )}
 
-            {view === "PROJECTS" && (
+            {(view === "PROJECTS" || view === "TASKS") && (
                <FilterSection label="Team">
                   <Select
                      value={activeTeam}
