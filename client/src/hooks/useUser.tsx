@@ -87,6 +87,7 @@ export function useGetUsersForProject(projectId?: string) {
     return useQuery({
         queryFn: () => getUsersForProject(projectId),
         queryKey: ["users", "project-users", projectId],
+        enabled: Boolean(projectId)
     })
 }
 

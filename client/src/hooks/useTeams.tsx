@@ -26,6 +26,7 @@ export function useTeam(teamId?: string) {
     return useQuery({
         queryFn: () => getTeam(teamId),
         queryKey: ["team", teamId],
+        enabled: Boolean(teamId)
     })
 }
 

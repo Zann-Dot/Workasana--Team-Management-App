@@ -83,6 +83,7 @@ export function useProject(projectId?: string) {
     return useQuery({
         queryFn: () => fetchProject(projectId),
         queryKey: ["project", projectId],
+        enabled: Boolean(projectId)
     })
 }
 
