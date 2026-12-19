@@ -8,7 +8,7 @@ import {
 import { cn } from "cn"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { useGetUsersForTeam, type Users } from "@/hooks/useUser"
+import { type Users } from "@/hooks/useUser"
 
 export interface OwnersMultiSelectProps {
    selected: string[]

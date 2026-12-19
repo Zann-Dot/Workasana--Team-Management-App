@@ -37,7 +37,6 @@ import { Toaster } from "../ui/toast"
 import { useProjects } from "@/hooks/useProjects"
 import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Spinner } from "../ui/spinner"
-import { useGetUsersForTeam } from "@/hooks/useUser"
 import { useParams } from "react-router"
 
 const PRIORITY_OPTIONS = [

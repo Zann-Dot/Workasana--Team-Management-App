@@ -27,7 +27,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import { useFilterParams } from "@/hooks/useFilterParams"
-import { useGetUsers, useGetUsersForProject, useGetUsersForTeam } from "@/hooks/useUser"
+import { useGetUsers, useGetUsersForProject } from "@/hooks/useUser"
 import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Badge } from "./ui/badge"
 import { useProjects } from "@/hooks/useProjects"

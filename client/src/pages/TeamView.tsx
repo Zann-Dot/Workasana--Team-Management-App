@@ -38,7 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetTasks } from "@/hooks/useTasks"
 import { useMutateTeam, useTeam } from "@/hooks/useTeams"
-import { useGetUsers, useGetUsersForTeam, type Users } from "@/hooks/useUser"
+import { useGetUsers, type Users } from "@/hooks/useUser"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import TeamModal from "@/components/TeamModal"
 import {

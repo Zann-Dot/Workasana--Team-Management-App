@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTeam, useTeams, type Teams as TeamType } from "@/hooks/useTeams"
-import { useGetUsersForTeam } from "@/hooks/useUser"
 import { useState } from "react"
 import TeamModal from "@/components/TeamModal"
 

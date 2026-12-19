@@ -83,13 +83,6 @@ export function useGetUser() {
     })
 }
 
-export function useGetUsersForTeam(teamId?: string) {
-    return useQuery({
-        queryFn: () => getUsersForTeam(teamId),
-        queryKey: ["users", "team-users", teamId],
-    })
-}
-
 export function useGetUsersForProject(projectId?: string) {
     return useQuery({
         queryFn: () => getUsersForProject(projectId),
