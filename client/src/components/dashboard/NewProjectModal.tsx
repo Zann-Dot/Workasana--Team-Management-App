@@ -129,11 +129,11 @@ function StyledSelect({
                className
             )}
          >
-            <option value="" disabled className="text-muted-foreground">
+            <option value="" disabled className="text-muted-foreground bg-accent">
                {placeholder}
             </option>
             {options?.map((opt) => (
-               <option key={opt._id} value={opt._id}>
+               <option key={opt._id} value={opt._id} className="bg-accent">
                   {opt.name}
                </option>
             ))}

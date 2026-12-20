@@ -210,34 +210,6 @@ export default function TaskFilters({
                </Select>
             </FilterSection>
 
-            {(view === "TEAMS" || view === "TASKS") && (
-               <FilterSection label="Projects">
-                  <Select
-                     value={activeProject}
-                     onValueChange={(val) => setFilters("pId", val ?? "all")}
-                  >
-                     <SelectTrigger size="sm" className="w-full text-xs">
-                        <SelectValue>{selectedProjectLabel}</SelectValue>
-                     </SelectTrigger>
-                     <SelectContent>
-                        <SelectItem value="all" className="text-xs">
-                           <CircleDashedIcon
-                              weight="bold"
-                              className="size-3.5 text-muted-foreground"
-                           />
-                           All Projects
-                        </SelectItem>
-                        {projectsResponse?.projects?.map((pf) => (
-                           <SelectItem key={pf._id} value={pf._id} className="text-xs">
-                              <span className="size-1.5 rounded-full bg-primary/60" />
-                              {pf.name}
-                           </SelectItem>
-                        ))}
-                     </SelectContent>
-                  </Select>
-               </FilterSection>
-            )}
-
             {(view === "PROJECTS" || view === "TASKS") && (
                <FilterSection label="Team">
                   <Select
@@ -259,6 +231,34 @@ export default function TaskFilters({
                            <SelectItem key={tf._id} value={tf._id} className="text-xs">
                               <span className="size-1.5 rounded-full bg-primary/60" />
                               {tf.name}
+                           </SelectItem>
+                        ))}
+                     </SelectContent>
+                  </Select>
+               </FilterSection>
+            )}
+
+            {(view === "TEAMS" || view === "TASKS") && (
+               <FilterSection label="Projects">
+                  <Select
+                     value={activeProject}
+                     onValueChange={(val) => setFilters("pId", val ?? "all")}
+                  >
+                     <SelectTrigger size="sm" className="w-full text-xs">
+                        <SelectValue>{selectedProjectLabel}</SelectValue>
+                     </SelectTrigger>
+                     <SelectContent>
+                        <SelectItem value="all" className="text-xs">
+                           <CircleDashedIcon
+                              weight="bold"
+                              className="size-3.5 text-muted-foreground"
+                           />
+                           All Projects
+                        </SelectItem>
+                        {projectsResponse?.projects?.map((pf) => (
+                           <SelectItem key={pf._id} value={pf._id} className="text-xs">
+                              <span className="size-1.5 rounded-full bg-primary/60" />
+                              {pf.name}
                            </SelectItem>
                         ))}
                      </SelectContent>

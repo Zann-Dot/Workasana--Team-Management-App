@@ -13,7 +13,7 @@ import { BuildingsIcon } from "@phosphor-icons/react"
 import { cn } from "cn"
 import { useMutateTeam, type Teams } from "@/hooks/useTeams"
 import { Spinner } from "./ui/spinner"
-import { Toaster } from "./ui/toast"
+
 interface TeamModalProps {
     open: boolean
     team?: Teams
@@ -86,7 +86,7 @@ export default function TeamModal({
                                         id="team-name"
                                         type="text"
                                         name="name"
-                                        defaultValue={isUpdate ? team?.name : ""}
+                                        defaultValue={isUpdate ? (isPending ? "" : team?.name) : ""}
                                         placeholder="e.g. Marketing"
                                         required
                                     />

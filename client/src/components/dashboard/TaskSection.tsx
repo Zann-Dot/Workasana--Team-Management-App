@@ -23,6 +23,7 @@ import NewTaskModal from "./NewTaskModal"
 import { Skeleton } from "../ui/skeleton"
 import { Separator } from "../ui/separator"
 import { format } from "date-fns"
+import { useNavigate } from "react-router"
 
 type TaskFilter = "All" | "In Progress" | "Completed" | "Todo"
 
@@ -64,6 +65,7 @@ function PriorityDot({ priority }: { priority: string }) {
 }
 
 export default function TaskSection() {
+   const navigate = useNavigate()
    const [isNewTaskOpen, setIsNewTaskOpen] = useState(false)
    const [taskFilter, setTaskFilter] = useState<TaskFilter>("All")
    const { data, isFetching, isLoading, isError } = useGetTasks("page=1&limit=4")
@@ -113,6 +115,7 @@ export default function TaskSection() {
                      size="sm"
                      type="button"
                      className="gap-1 text-xs"
+                     onClick={() => navigate("/tasks")}
                   >
                      View all
                      <ArrowUpRightIcon weight="bold" className="size-3" />
