@@ -1,10 +1,10 @@
-import mongoose, { connection } from "mongoose";
+import mongoose from "mongoose";
 import dotenv from "dotenv";
 dotenv.config();
 const MONGODB_URI = process.env.MONGODB_URI;
 let connectionPromise = null;
 async function connectDB() {
-    if (connection.readyState === 1) return;
+    if (mongoose.connection.readyState === 1) return;
 
     if (!connectionPromise) {
         connectionPromise = mongoose
