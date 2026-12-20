@@ -3,6 +3,7 @@ import DoughnutChart from "@/components/charts/DoughnutChart"
 import LineChart from "@/components/charts/LineChart"
 import PieChart from "@/components/charts/PieChart"
 import { Badge } from "@/components/ui/badge"
+import { useMediaQuery } from "@/hooks/useMediaQuery"
 import {
    useClosedByProjects,
    useClosedByTeams,
@@ -97,6 +98,9 @@ export default function Reports() {
       isLoading: isClosedByProjectsLoading,
    } = useClosedByProjects()
 
+   const isDesktop = useMediaQuery("(min-width: 900px)")
+   const isMobile = useMediaQuery("(max-width: 500px)")
+
    const colorCode = [
       "#668DFB",
       "#2159F4",
@@ -165,8 +169,8 @@ export default function Reports() {
                   ? colorCode[index % colorCode.length]
                   : "#A8B1C3"
             }),
-            borderRadius: 12,
-            barThickness: 100,
+            borderRadius: 9,
+            barThickness: isDesktop ? 100 : (isMobile ? 25 : 50),
          },
       ],
    }
