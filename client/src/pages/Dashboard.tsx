@@ -94,7 +94,7 @@ export default function Dashboard() {
                   </ul>
                 ) : (
                   <ul className="space-y-3">
-                    {((overdues ?? []).length < 1) && (<li className="text-xs">No Overdue Tasks</li>)}
+                    {((overdues ?? []).length < 1) && (<li className="text-xs text-muted-foreground">No Overdue Tasks</li>)}
                     {overdues?.map((o) => (
                       <li key={o._id}>
                         <Link to={`/tasks/${o._id}`} className="flex items-center justify-between gap-2.5 hover:text-primary transition-all">

@@ -136,7 +136,7 @@ export default function ProjectList({
                   </p>
                </div>
             ) : (
-               <div className="overflow-x-auto">
+               <div className="overflow-x-auto h-full [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb] [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-button]:hidden">
                   <div className="divide-y min-w-xl w-full ">
                      {projects?.map((project) => {
                         const statusInfo = STATUS_MAP[project.status]

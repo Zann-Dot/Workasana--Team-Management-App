@@ -58,6 +58,17 @@ export function useTask(taskId: string = "") {
         enabled: Boolean(taskId),
     })
 }
+const queryKeys = [
+    "tasks",
+    "dashboardStats",
+    "upcomingDeadlines",
+    "overdues",
+    "lastWeekReport",
+    "pendingTasksReport",
+    "tasksClosedByTeams",
+    "tasksClosedByProjects",
+    "tasksClosedByUsers"
+]
 
 export function useMutateTask() {
     const queryClient = useQueryClient()
@@ -73,8 +84,9 @@ export function useMutateTask() {
                 type: "success",
             })
             if (taskId) queryClient.invalidateQueries({ queryKey: ["task", taskId] })
-            queryClient.invalidateQueries({ queryKey: ["tasks"] })
-            queryClient.invalidateQueries({ queryKey: ["dashboardStats"] })
+            queryKeys.forEach(key => {
+                queryClient.invalidateQueries({ queryKey: [key] })
+            })
         },
 
         onError: (error) => {

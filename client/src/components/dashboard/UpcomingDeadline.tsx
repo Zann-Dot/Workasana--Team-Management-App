@@ -51,21 +51,29 @@ export default function UpcomingDeadline() {
                         </>
                     ) : (
                         <>
-                            {data?.map((d, i) => (
-                                <li key={i} className="flex items-center gap-2.5">
-                                    <PriorityDot priority={d.priority} />
-                                    <span className="flex-1 truncate text-xs font-medium">
-                                        {capitalizeFirst(d.name)}
-                                    </span>
-                                    <Badge variant="outline" className="shrink-0 text-[10px]">
-                                        {capitalizeFirst(d.type)}
-                                    </Badge>
-                                    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                                        <CalendarBlankIcon weight="duotone" className="size-3.5" />
-                                        {format(d.dueDate, "MMM dd")}
-                                    </span>
-                                </li>
-                            ))}
+                            {((data ?? []).length < 1) ? (
+                                <div className="text-xs text-muted-foreground">
+                                    No upcoming deadlines
+                                </div>
+                            ) : (
+                                <>
+                                    {data?.map((d, i) => (
+                                        <li key={i} className="flex items-center gap-2.5">
+                                            <PriorityDot priority={d.priority} />
+                                            <span className="flex-1 truncate text-xs font-medium">
+                                                {capitalizeFirst(d.name)}
+                                            </span>
+                                            <Badge variant="outline" className="shrink-0 text-[10px]">
+                                                {capitalizeFirst(d.type)}
+                                            </Badge>
+                                            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                                                <CalendarBlankIcon weight="duotone" className="size-3.5" />
+                                                {format(d.dueDate, "MMM dd")}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </>
+                            )}
                         </>
                     )}
                 </ul>
