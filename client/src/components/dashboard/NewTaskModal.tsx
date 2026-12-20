@@ -38,6 +38,7 @@ import { useProjects } from "@/hooks/useProjects"
 import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Spinner } from "../ui/spinner"
 import { useParams } from "react-router"
+import { useUpdateTag } from "@/hooks/useTags"
 
 const PRIORITY_OPTIONS = [
    {
@@ -127,6 +128,7 @@ export default function NewTaskModal({
    const { data: teams } = useTeams()
    const { data: team } = useTeam(teamId || id)
    const { data } = useProjects()
+   const { mutate: addTags } = useUpdateTag()
    const projects = data?.projects
    const members = team?.members
 
@@ -180,7 +182,8 @@ export default function NewTaskModal({
          timeToComplete,
          tags: selectedTags,
       }
-
+      const tagsPayload = selectedTags?.map(tag => ({ name: tag }))
+      addTags(tagsPayload)
       mutateTask(
          { payload: taskPayload, taskId: taskId ?? task?._id },
          {

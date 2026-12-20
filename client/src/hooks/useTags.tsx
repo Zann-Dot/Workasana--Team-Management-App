@@ -14,7 +14,7 @@ export function useUpdateTag() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["tags"] })
         },
-        onError: (error) => { throw error }
+        onError: (error) => { throw error.message }
     })
 }
 
