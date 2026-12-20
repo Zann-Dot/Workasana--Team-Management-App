@@ -4,7 +4,7 @@ const tagsRouter = express.Router();
 
 tagsRouter.post("/tags", async (req, res) => {
     try {
-        const payload = req.body.payload;
+        const payload = req.body;
 
         if (!Array.isArray(payload) || payload.length === 0) {
             return res.status(400).json({
