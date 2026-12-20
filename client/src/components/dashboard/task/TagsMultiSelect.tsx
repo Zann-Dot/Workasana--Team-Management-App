@@ -3,29 +3,19 @@ import { CheckIcon, PlusIcon, TagIcon, XIcon } from "@phosphor-icons/react"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-
-export const DEFAULT_TAG_PRESETS = [
-   "Urgent",
-   "Bug",
-   "Feature",
-   "Design",
-   "Dev",
-   "Backend",
-   "Research",
-]
+import { useTags } from "@/hooks/useTags"
 
 export interface TagsMultiSelectProps {
    tags: string[]
    onChange: (tags: string[]) => void
-   presets?: string[]
 }
 
 export default function TagsMultiSelect({
    tags,
    onChange,
-   presets = DEFAULT_TAG_PRESETS,
 }: TagsMultiSelectProps) {
    const [customTagInput, setCustomTagInput] = useState("")
+   const { data: presets } = useTags()
 
    const toggleTag = (tag: string) => {
       if (tags.includes(tag)) {
@@ -36,32 +26,39 @@ export default function TagsMultiSelect({
    }
 
    const addCustomTag = () => {
-      const trimmed = customTagInput.trim()
+      const trimmed = customTagInput
+         .trim()
+         .replace(/\b\w/g, (char) => char.toUpperCase())
       if (trimmed && !tags.includes(trimmed)) {
          onChange([...tags, trimmed])
          setCustomTagInput("")
       }
    }
 
+   const tagSet = new Set(presets?.map((tag) => tag.name))
+
    return (
       <div className="space-y-2">
          <div className="flex flex-wrap items-center gap-1.5">
-            {presets.map((preset) => {
-               const active = tags.includes(preset)
+            {presets?.map((preset) => {
+               const active = tags.includes(preset.name)
                return (
                   <button
-                     key={preset}
+                     key={preset._id}
                      type="button"
-                     onClick={() => toggleTag(preset)}
+                     onClick={() => toggleTag(preset.name)}
                      className={cn(
                         "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all",
                         active
-                           ? "border-primary/40 bg-primary/10 text-primary dark:text-blue-500 shadow-xs"
+                           ? "border-primary/40 bg-primary/10 text-primary shadow-xs dark:text-blue-500"
                            : "border-border/60 bg-muted/30 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                      )}
                   >
-                     <TagIcon weight={active ? "fill" : "regular"} className="size-3" />
-                     {preset}
+                     <TagIcon
+                        weight={active ? "fill" : "regular"}
+                        className="size-3"
+                     />
+                     {preset.name}
                      {active ? (
                         <CheckIcon weight="bold" className="size-2.5" />
                      ) : (
@@ -72,7 +69,7 @@ export default function TagsMultiSelect({
             })}
 
             {tags
-               .filter((t) => !presets.includes(t))
+               .filter((t) => !tagSet?.has(t))
                .map((custom) => (
                   <span
                      key={custom}
@@ -125,4 +122,3 @@ export default function TagsMultiSelect({
       </div>
    )
 }
-

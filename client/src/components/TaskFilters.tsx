@@ -3,6 +3,7 @@ import {
    ArrowUpIcon,
    CircleDashedIcon,
    FunnelIcon,
+   WarningCircleIcon,
    XIcon,
 } from "@phosphor-icons/react"
 import { cn } from "cn"
@@ -26,11 +27,12 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import type { TaskQueriesType } from "@/pages/ProjectView"
-import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetUsers, useGetUsersForProject } from "@/hooks/useUser"
 import { useTeam, useTeams } from "@/hooks/useTeams"
 import { Badge } from "./ui/badge"
 import { useProjects } from "@/hooks/useProjects"
+import { useTags } from "@/hooks/useTags"
+import { Skeleton } from "./ui/skeleton"
 
 const STATUS_FILTERS = [
    { value: "all", label: "All Statuses" },
@@ -39,8 +41,6 @@ const STATUS_FILTERS = [
    { value: "completed", label: "Completed" },
    { value: "blocked", label: "Blocked" },
 ]
-
-const TAG_OPTIONS = ["Urgent", "Bug", "Feature", "Design", "Dev", "Backend"]
 
 const SORT_OPTIONS = [
    {
@@ -94,12 +94,14 @@ export default function TaskFilters({
 }: TaskFiltersProps) {
    const { data: PROJECT_MEMBERS } = useGetUsersForProject(filters.pId)
    const { data: data } = useTeam(filters.tId)
+   const { data: TAG_OPTIONS, isLoading, isFetching, isError } = useTags()
    const { data: ALL_USERS } = useGetUsers()
    const { data: teams } = useTeams()
    const { data: projectsResponse } = useProjects(
       filters.tId ? `tId=${filters.tId}` : ""
    )
 
+   const isTagsLoading = isLoading || isFetching
    const TEAM_MEMBERS = data?.members
    const OWNER_FILTERS =
       view === "TASKS"
@@ -301,26 +303,43 @@ export default function TaskFilters({
 
             <FilterSection label="Tags">
                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {TAG_OPTIONS.map((tag) => (
-                     <Badge
-                        key={tag}
-                        onClick={() => {
-                           activeTags === tag
-                              ? setFilters("tags", "all")
-                              : setFilters("tags", tag)
-                        }}
-                        variant={activeTags.includes(tag) ? "default" : "secondary"}
-                        className={cn(
-                           "cursor-pointer text-[10px] transition-colors select-none",
-                           activeTags.includes(tag)
-                              ? "bg-primary/20 text-primary hover:bg-primary/30 dark:text-blue-400"
-                              : "hover:bg-muted"
+                  {isTagsLoading ? (
+                     <>
+                        {Array.from({ length: 5 }, (_, i) => (<Skeleton key={i} className="h-4 w-14 rounded-3xl" />))}
+                     </>
+                  ) : (
+                     <>
+                        {isError ? (
+                           <div className="text-xs text-muted-foreground flex items-center gap-1">
+                              <WarningCircleIcon className="text-destructive size-3.5" /> Cannot load tags please refresh
+                           </div>
+                        ) : (
+                           <>
+                              {TAG_OPTIONS?.map((tag) => (
+                                 <Badge
+                                    key={tag._id}
+                                    onClick={() => {
+                                       activeTags === tag.name
+                                          ? setFilters("tags", "all")
+                                          : setFilters("tags", tag.name)
+                                    }}
+                                    variant={activeTags.includes(tag.name) ? "default" : "secondary"}
+                                    className={cn(
+                                       "cursor-pointer text-[10px] transition-colors select-none",
+                                       activeTags.includes(tag.name)
+                                          ? "bg-primary/20 text-primary hover:bg-primary/30 dark:text-blue-400"
+                                          : "hover:bg-muted"
+                                    )}
+                                 >
+                                    {tag.name}
+                                    {activeTags.includes(tag.name) && <XIcon />}
+                                 </Badge>
+                              ))}
+                           </>
                         )}
-                     >
-                        {tag}
-                        {activeTags.includes(tag) && <XIcon />}
-                     </Badge>
-                  ))}
+                     </>
+                  )}
+
                </div>
             </FilterSection>
 
