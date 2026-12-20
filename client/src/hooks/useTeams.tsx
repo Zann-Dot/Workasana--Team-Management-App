@@ -39,10 +39,12 @@ export function useMutateTeam() {
         }: {
             payload: TeamPayload | Record<any, any>
             teamId?: string
+            userId?: string
         }) => mutateTeam(payload, teamId),
 
-        onSuccess: (data: any, { payload, teamId }) => {
+        onSuccess: (data: any, { payload, teamId, userId }) => {
             if (teamId) queryClient.invalidateQueries({ queryKey: ["team", teamId] })
+            if (userId) queryClient.invalidateQueries({ queryKey: ["user", userId] })
             queryClient.invalidateQueries({ queryKey: ["teams"] })
             toast.add({
                 title: data?.message,

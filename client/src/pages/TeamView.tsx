@@ -38,7 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useFilterParams } from "@/hooks/useFilterParams"
 import { useGetTasks } from "@/hooks/useTasks"
 import { useMutateTeam, useTeam } from "@/hooks/useTeams"
-import { useGetUsers, type Users } from "@/hooks/useUser"
+import { useGetUser, useGetUsers, type Users } from "@/hooks/useUser"
 import type { TaskQueriesType } from "@/pages/ProjectView"
 import TeamModal from "@/components/TeamModal"
 import {
@@ -74,7 +74,8 @@ export default function TeamView() {
     ttc: undefined as string | undefined,
   }
 
-  const { searchParams, resetFilter, setFilters, filters } = useFilterParams(taskQueries)
+  const { searchParams, resetFilter, setFilters, filters } =
+    useFilterParams(taskQueries)
   const param = new URLSearchParams(searchParams)
 
   const { data, isLoading: isTaskLoading } = useGetTasks(param.toString())
@@ -195,7 +196,8 @@ export default function TeamView() {
                     <UsersIcon weight="duotone" className="size-4" />
                     <div className="flex -space-x-2">
                       {previewMembers.map((member) => {
-                        const initials = member.name?.split(" ")
+                        const initials = member.name
+                          ?.split(" ")
                           .map((s) => s.charAt(0).toUpperCase())
                           .slice(0, 2)
                           .join("")
@@ -318,13 +320,14 @@ function TeamMembersDisplay({
   onOpenChange,
   members,
   isError,
-  teamId
+  teamId,
 }: TeamMembersDisplayProps) {
   const [value, setValue] = useState<Users[]>([])
 
+  const { data: user } = useGetUser()
   const { data: users } = useGetUsers()
   const { mutate: modifyTeamMembers, isPending } = useMutateTeam()
-  const membersValues = new Set(members?.map(m => m._id))
+  const membersValues = new Set(members?.map((m) => m._id))
   const nonMembers = users?.filter((u) => !membersValues.has(u._id))
 
   function formatName(name: string) {
@@ -332,13 +335,13 @@ function TeamMembersDisplay({
   }
 
   function handleTeamMembers() {
-    const membersIdArray = members?.map(m => m._id) ?? []
+    const membersIdArray = members?.map((m) => m._id) ?? []
     const payload = [...value.map((u) => u._id), ...membersIdArray]
     modifyTeamMembers(
-      { payload: { members: payload }, teamId },
+      { payload: { members: payload }, teamId, userId: user?._id },
       {
         onSuccess: () => {
-          setValue([]);
+          setValue([])
           toast.add({
             title: "Added new team member",
             id: "success",
@@ -351,13 +354,13 @@ function TeamMembersDisplay({
   }
 
   function handleRemoveMember(id: string) {
-    const updatedMembers = (members ?? []).filter(m => m._id !== id)
-    const payload = updatedMembers.map(m => m._id)
+    const updatedMembers = (members ?? []).filter((m) => m._id !== id)
+    const payload = updatedMembers.map((m) => m._id)
     modifyTeamMembers(
-      { payload: { members: payload }, teamId },
+      { payload: { members: payload }, teamId, userId: user?._id },
       {
         onSuccess: () => {
-          setValue([]);
+          setValue([])
           toast.add({
             title: "Removed team member",
             id: "success",
@@ -367,7 +370,6 @@ function TeamMembersDisplay({
         },
       }
     )
-
   }
 
   return (
@@ -388,7 +390,9 @@ function TeamMembersDisplay({
               isItemEqualToValue={(item, selectedItem) =>
                 item._id === selectedItem._id
               }
-              itemToStringLabel={(user: Users) => `${user.name} (${user.email})`}
+              itemToStringLabel={(user: Users) =>
+                `${user.name} (${user.email})`
+              }
               itemToStringValue={(user: Users) => user._id}
             >
               <ComboboxChips>
@@ -432,9 +436,13 @@ function TeamMembersDisplay({
                   key={m._id}
                   className="w-fit rounded-sm border border-border p-1"
                 >
-                  <div className="flex justify-between items-center">
+                  <div className="flex items-center justify-between">
                     <div className="ps-1">{member}</div>
-                    <Button variant={"ghost"} size={"xs"} onClick={() => handleRemoveMember(m._id)}>
+                    <Button
+                      variant={"ghost"}
+                      size={"xs"}
+                      onClick={() => handleRemoveMember(m._id)}
+                    >
                       <XIcon />
                     </Button>
                   </div>
@@ -444,7 +452,6 @@ function TeamMembersDisplay({
                   >
                     {m.email}
                   </Badge>
-
                 </div>
               )
             })}
@@ -455,7 +462,9 @@ function TeamMembersDisplay({
               disabled={value.length < 1 || isPending}
             >
               {!isPending ? (
-                <><PlusIcon /> Add new member</>
+                <>
+                  <PlusIcon /> Add new member
+                </>
               ) : (
                 <div className="inline-flex" role="status" aria-label="loading">
                   <span

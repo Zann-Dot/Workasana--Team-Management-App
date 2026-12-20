@@ -136,72 +136,74 @@ export default function ProjectList({
                   </p>
                </div>
             ) : (
-               <div className="divide-y">
-                  {projects?.map((project) => {
-                     const statusInfo = STATUS_MAP[project.status]
-                     const dueFormatted = new Date(project.dueOn).toLocaleDateString(
-                        "en-US",
-                        { month: "short", day: "numeric", year: "numeric" }
-                     )
+               <div className="overflow-x-auto">
+                  <div className="divide-y min-w-xl w-full ">
+                     {projects?.map((project) => {
+                        const statusInfo = STATUS_MAP[project.status]
+                        const dueFormatted = new Date(project.dueOn).toLocaleDateString(
+                           "en-US",
+                           { month: "short", day: "numeric", year: "numeric" }
+                        )
 
-                     return (
-                        <Link
-                           key={project._id}
-                           to={`/projects/${project._id}`}
-                           className="group -mx-3 flex items-center gap-4 rounded-lg px-3 py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/30"
-                        >
-                           <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/50 transition-colors group-hover:bg-primary/10">
-                              <FolderIcon
-                                 weight="duotone"
-                                 className="size-4.5 text-muted-foreground transition-colors group-hover:text-primary dark:group-hover:text-blue-500/90"
-                              />
-                           </div>
-
-                           <div className="flex flex-1 flex-col gap-0.5">
-                              <div className="flex items-center gap-2">
-                                 <span
-                                    className={cn(
-                                       "size-2 rounded-full",
-                                       PRIORITY_DOT[project.priority] ?? "bg-muted"
-                                    )}
-                                    title={`${project.priority} priority`}
-                                 />
-                                 <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary dark:group-hover:text-blue-500/90">
-                                    {project.name}
-                                 </span>
-                                 <Badge variant="secondary" className="text-[10px]">
-                                    {project.teamId.name}
-                                 </Badge>
-                              </div>
-                              <p className="line-clamp-1 text-xs text-muted-foreground">
-                                 {project.description}
-                              </p>
-                           </div>
-
-                           <div className="flex shrink-0 items-center gap-3">
-                              {statusInfo && (
-                                 <span
-                                    className={cn(
-                                       "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                                       statusInfo.className
-                                    )}
-                                 >
-                                    {statusInfo.icon}
-                                    {statusInfo.label}
-                                 </span>
-                              )}
-
-                              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                 <CalendarBlankIcon
+                        return (
+                           <Link
+                              key={project._id}
+                              to={`/projects/${project._id}`}
+                              className="group -mx-3 flex items-center gap-4 rounded-lg px-3 py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/30"
+                           >
+                              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/50 transition-colors group-hover:bg-primary/10">
+                                 <FolderIcon
                                     weight="duotone"
-                                    className="size-3.5"
+                                    className="size-4.5 text-muted-foreground transition-colors group-hover:text-primary dark:group-hover:text-blue-500/90"
                                  />
-                                 {dueFormatted}
-                              </span>
-                           </div>
-                        </Link>
-                     )
-                  })}
+                              </div>
+
+                              <div className="flex flex-1 flex-col gap-0.5">
+                                 <div className="flex items-center gap-2">
+                                    <span
+                                       className={cn(
+                                          "size-2 rounded-full",
+                                          PRIORITY_DOT[project.priority] ?? "bg-muted"
+                                       )}
+                                       title={`${project.priority} priority`}
+                                    />
+                                    <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary dark:group-hover:text-blue-500/90">
+                                       {project.name}
+                                    </span>
+                                    <Badge variant="secondary" className="text-[10px]">
+                                       {project.teamId.name}
+                                    </Badge>
+                                 </div>
+                                 <p className="line-clamp-1 text-xs text-muted-foreground">
+                                    {project.description}
+                                 </p>
+                              </div>
+
+                              <div className="flex shrink-0 items-center gap-3">
+                                 {statusInfo && (
+                                    <span
+                                       className={cn(
+                                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+                                          statusInfo.className
+                                       )}
+                                    >
+                                       {statusInfo.icon}
+                                       {statusInfo.label}
+                                    </span>
+                                 )}
+
+                                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <CalendarBlankIcon
+                                       weight="duotone"
+                                       className="size-3.5"
+                                    />
+                                    {dueFormatted}
+                                 </span>
+                              </div>
+                           </Link>
+                        )
+                     })}
+                  </div>
                </div>
             )}
 

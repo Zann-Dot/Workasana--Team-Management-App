@@ -50,6 +50,8 @@ interface ContextType {
     setError: setState<ErrorType>
     alert: AlertType
     setAlert: setState<AlertType>
+    setOpenDrawer: setState<boolean>
+    openDrawer: boolean
     isNameInvalid: boolean
     isEmailInvalid: boolean
     isPasswordInvalid: boolean
@@ -82,6 +84,7 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
         role: ""
     })
 
+    const [openDrawer, setOpenDrawer] = useState(false)
     function resetAuthStates() {
         setForm({
             name: "",
@@ -138,6 +141,8 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
         alert,
         setAlert,
         resetAuthStates,
+        openDrawer,
+        setOpenDrawer
     }
 
     return <Context.Provider value={provider}>{children}</Context.Provider>

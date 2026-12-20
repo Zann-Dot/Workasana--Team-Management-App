@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import {
    CheckCircleIcon,
+   ListIcon,
    MoonIcon,
    SunIcon,
 } from "@phosphor-icons/react"
@@ -8,9 +9,11 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { useTheme } from "./theme-provider"
 import { CheckAuthToken } from "@/utilis/CheckAuthToken"
+import { useMain } from "@/context/mainContext"
 
 export default function Header() {
    const { theme, setTheme } = useTheme()
+   const { setOpenDrawer } = useMain()
    const isAuthenticated = CheckAuthToken()
    const [systemTheme, setSystemTheme] = useState<"dark" | "light">(() =>
       typeof window !== "undefined" &&
@@ -36,7 +39,15 @@ export default function Header() {
    }
    return (
       <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur">
-         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+         <div className="mx-auto flex h-16 max-w-6xl items-center lg:justify-between px-2 lg:px-4">
+            <Button
+               variant={"ghost"}
+               className="lg:hidden"
+               onClick={() => setOpenDrawer(true)}
+            >
+               <ListIcon />
+            </Button>
+
             <div className="flex items-center gap-2">
                <Link
                   to="/"
@@ -48,7 +59,7 @@ export default function Header() {
                   <span className="text-xl font-bold tracking-tight">Workasana</span>
                </Link>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ms-auto lg:ms-0">
                <Button
                   variant="ghost"
                   size="icon"
