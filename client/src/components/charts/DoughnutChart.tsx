@@ -9,9 +9,9 @@ interface DoughnutChartProps {
 
 export default function DoughnutChart({ data }: DoughnutChartProps) {
     const chartRef = useRef(null)
-    const { theme } = useTheme()
+    const { resolvedTheme } = useTheme()
     const dpr = Math.max(window.devicePixelRatio || 1, 2)
-    const colorMode = theme !== "dark" ? "#1e2939" : "#ffffff"
+    const colorMode = resolvedTheme === "dark" ? "#a3a3a3" : "#0B0909"
 
     const defaultOptions: ChartOptions<"doughnut"> = {
         responsive: true,
@@ -38,7 +38,7 @@ export default function DoughnutChart({ data }: DoughnutChartProps) {
                 labels: {
                     usePointStyle: true,
                     padding: 18,
-                    color: theme === "dark" ? "#a3a3a3" : "#0B0909",
+                    color: colorMode,
                     font: {
                         size: 12,
                         weight: 400,

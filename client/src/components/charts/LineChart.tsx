@@ -9,9 +9,9 @@ interface LineChartProps {
 
 export default function LineChart({ data }: LineChartProps) {
     const chartRef = useRef(null)
-    const { theme } = useTheme()
+    const { resolvedTheme } = useTheme()
     const dpr = Math.max(window.devicePixelRatio || 1, 2)
-    const colorMode = theme !== "dark" ? "#1e2939" : "#ffffff"
+    const colorMode = resolvedTheme !== "dark" ? "#1e2939" : "#ffffff"
 
     const defaultOptions: ChartOptions<"line"> = {
         responsive: true,

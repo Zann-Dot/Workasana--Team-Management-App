@@ -10,9 +10,9 @@ interface PieChartProps {
 
 export default function PieChart({ data }: PieChartProps) {
     const chartRef = useRef(null)
-    const { theme } = useTheme()
+    const { resolvedTheme } = useTheme()
     const dpr = Math.max(window.devicePixelRatio || 1, 2)
-    const colorMode = theme !== "dark" ? "#1e2939" : "#ffffff"
+    const colorMode = resolvedTheme === "dark" ? "#a3a3a3" : "#0B0909"
 
     const defaultOptions: ChartOptions<"pie"> = {
         responsive: true,
@@ -39,7 +39,7 @@ export default function PieChart({ data }: PieChartProps) {
                 labels: {
                     usePointStyle: true,
                     padding: 18,
-                    color: theme === "dark" ? "#a3a3a3" : "#0B0909",
+                    color: colorMode,
                     font: {
                         size: 12,
                         weight: 400,
