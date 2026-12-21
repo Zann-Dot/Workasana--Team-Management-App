@@ -129,7 +129,7 @@ export default function ProjectView() {
             </div>
          ) : (
             <>
-               <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-5 backdrop-blur">
+               <div className="sticky top-0 z-10 flex flex-col md:flex-row h-full md:h-14 md:items-center justify-between border-b bg-background/80 px-5 backdrop-blur">
                   <nav className="flex items-center gap-1.5 text-sm">
                      <Link
                         to="/projects"
@@ -145,7 +145,7 @@ export default function ProjectView() {
                      {isProjectFetching ? (
                         <Skeleton className="h-3 w-65" />
                      ) : (
-                        <span className="font-medium text-foreground">
+                        <span className="font-medium text-foreground my-2">
                            {project?.name}
                         </span>
                      )}
@@ -182,8 +182,8 @@ export default function ProjectView() {
                         <DropdownMenu>
                            <DropdownMenuTrigger
                               render={
-                                 <Button variant="ghost" className="p-0" size="icon-sm">
-                                    <DotsThreeIcon className="size-full text-sidebar-ring" />
+                                 <Button variant="ghost" className="p-0 ms-auto" size="icon-sm">
+                                    <DotsThreeIcon className=" size-full text-sidebar-ring" />
                                  </Button>
                               }
                            />

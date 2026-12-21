@@ -13,6 +13,7 @@ type ThemeProviderProps = {
 type ThemeProviderState = {
   theme: Theme
   setTheme: (theme: Theme) => void
+  resolvedTheme: ResolvedTheme
 }
 
 const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)"
@@ -92,6 +93,14 @@ export function ThemeProvider({
     return defaultTheme
   })
 
+  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>(() => {
+    if (typeof window === "undefined") return "dark"
+    const stored = localStorage.getItem(storageKey)
+    const initialTheme = isTheme(stored) ? stored : defaultTheme
+    return initialTheme === "system" ? getSystemTheme() : initialTheme
+  })
+
+
   const setTheme = React.useCallback(
     (nextTheme: Theme) => {
       localStorage.setItem(storageKey, nextTheme)
@@ -103,14 +112,15 @@ export function ThemeProvider({
   const applyTheme = React.useCallback(
     (nextTheme: Theme) => {
       const root = document.documentElement
-      const resolvedTheme =
+      const nextResolved: ResolvedTheme =
         nextTheme === "system" ? getSystemTheme() : nextTheme
       const restoreTransitions = disableTransitionOnChange
         ? disableTransitionsTemporarily()
         : null
 
       root.classList.remove("light", "dark")
-      root.classList.add(resolvedTheme)
+      root.classList.add(nextResolved)
+      setResolvedTheme(nextResolved)
 
       if (restoreTransitions) {
         restoreTransitions()
@@ -207,9 +217,11 @@ export function ThemeProvider({
     () => ({
       theme,
       setTheme,
+      resolvedTheme,
     }),
-    [theme, setTheme]
+    [theme, setTheme, resolvedTheme]
   )
+
 
   return (
     <ThemeProviderContext.Provider {...props} value={value}>

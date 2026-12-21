@@ -256,12 +256,12 @@ export default function Reports() {
                               <h3 className="text-base font-bold text-gray-900 max-[400px]:text-sm dark:text-white">
                                  {cfg.title}
                               </h3>
-                              <p className="text-xs text-gray-500 max-[400px]:text-[10px] dark:text-gray-400">
+                              <p className="text-xs text-nowrap text-gray-500 max-[400px]:text-[10px] dark:text-gray-400">
                                  {cfg.subTitle}
                               </p>
                            </div>
                         </div>
-                        <Badge className="bg-blue-100 text-nowrap text-primary dark:bg-blue-900/40 dark:text-blue-500">
+                        <Badge className="bg-blue-100 hidden md:block text-nowrap text-primary dark:bg-blue-900/40 dark:text-blue-500">
                            {cfg.badge}
                         </Badge>
                      </div>
@@ -299,7 +299,7 @@ export default function Reports() {
                         </p>
                      </div>
                   </div>
-                  <Badge className="bg-blue-100 text-nowrap text-primary dark:bg-blue-900/40 dark:text-blue-500">
+                  <Badge className="hidden md:block bg-blue-100 text-nowrap text-primary dark:bg-blue-900/40 dark:text-blue-500">
                      Bar Chart
                   </Badge>
                </div>

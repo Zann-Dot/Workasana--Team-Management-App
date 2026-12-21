@@ -102,7 +102,7 @@ export function ContextProvider({ children }: React.PropsWithChildren) {
     function validateField(name?: string, value?: string): ValidateFieldType {
         if (name === "email") {
             if (!value?.trim()) return "Email is required"
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+            if (!/^[^\s@]+@[^\s@]+\.com$/i.test(value))
                 return "Please enter a valid email address"
         } else if (name === "password") {
             if (!value?.trim()) return "Password is required"
