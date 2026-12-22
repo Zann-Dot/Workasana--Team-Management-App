@@ -9,13 +9,20 @@ import authenticateToken from "../middleware/authenticateToken.js";
 import validateUserByEmail from "../middleware/validateUserByEmail.js";
 const userRouter = express.Router();
 
+const PASSWORD_REGEX =
+   /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/;
+const PASSWORD_ERROR =
+   "Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character.";
+
 userRouter.post("/auth/signup", validatePayload, async (req, res) => {
    try {
-      const { email } = req.body;
+      const { email, password } = req.body;
+      if (!PASSWORD_REGEX.test(password))
+         return res.status(400).json({ error: PASSWORD_ERROR });
       const isUserExist = await Users.findOne({ email });
       if (isUserExist)
          return res.status(400).json({ error: "Email already in-use" });
-      const hash = await getHashedPassword(req.body.password);
+      const hash = await getHashedPassword(password);
       const user = await Users.create({ ...req.body, password: hash });
       res.json({
          success: true,
@@ -120,6 +127,12 @@ userRouter.put("/auth/user", authenticateToken, async (req, res) => {
                error: "Password cannot be empty."
             });
          }
+         if (!PASSWORD_REGEX.test(password)) {
+            return res.status(400).json({
+               success: false,
+               error: PASSWORD_ERROR,
+            });
+         }
          const hash = await getHashedPassword(password);
          if (!hash) {
             return res.status(500).json({
@@ -193,6 +206,8 @@ userRouter.put(
    async (req, res) => {
       try {
          const { email, password } = req.body;
+         if (!PASSWORD_REGEX.test(password))
+            return res.status(400).json({ error: PASSWORD_ERROR });
          const hash = await getHashedPassword(password);
          if (!hash)
             return res
