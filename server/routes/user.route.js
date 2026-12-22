@@ -179,7 +179,7 @@ userRouter.put("/auth/user", authenticateToken, async (req, res) => {
 
          return res.status(400).json({
             success: false,
-            Error: Object.values(errors)[0] || "Validation failed.",
+            error: Object.values(errors)[0] || "Validation failed.",
             errors
          });
       }
