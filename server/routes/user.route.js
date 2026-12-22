@@ -172,7 +172,40 @@ userRouter.put("/auth/user", authenticateToken, async (req, res) => {
          updatedUser
       });
    } catch (error) {
-      res.status(500).json({ error: error.message })
+      if (error?.name === "ValidationError" && error.errors) {
+         const errors = Object.fromEntries(
+            Object.entries(error.errors).map(([field, detail]) => [field, detail.message])
+         );
+
+         return res.status(400).json({
+            success: false,
+            Error: Object.values(errors)[0] || "Validation failed.",
+            errors
+         });
+      }
+
+
+      if (error?.code === 11000) {
+         const field = Object.keys(error.keyPattern || error.keyValue || {})[0] || "field";
+         return res.status(409).json({
+            success: false,
+            error: `A record with that ${field} already exists.`
+         });
+      }
+
+
+      if (error?.name === "CastError") {
+         return res.status(400).json({
+            success: false,
+            error: `Invalid ${error.path || "ID"} format.`
+         });
+      }
+
+
+      return res.status(500).json({
+         success: false,
+         error: error.message
+      });
    }
 })
 
